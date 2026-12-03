@@ -1,0 +1,15 @@
+const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+const rep1=(a,b)=>{const n=s.split(a).length-1;if(n!==1)throw new Error('count '+n+': '+a.slice(0,90));s=s.replace(a,b)};
+rep1("rag:{fac:'ember',name:'라그',cls:'melee',rar:1,atk:3,hp:6,skill:'reckless',sv:2,desc:'무모: 공격 피해 +2,","rag:{fac:'ember',name:'라그',cls:'melee',rar:1,atk:3,hp:6,skill:'reckless',sv:1,desc:'무모: 공격 피해 +1,");
+rep1("name:'루시아',cls:'magic',rar:1,atk:2,hp:5,","name:'루시아',cls:'magic',rar:1,atk:3,hp:5,");
+rep1("name:'카야',cls:'magic',rar:1,atk:2,hp:5,","name:'카야',cls:'magic',rar:1,atk:3,hp:4,");
+rep1("name:'리오',cls:'ranged',rar:1,atk:2,hp:4,skill:'firebomb',sv:1,desc:'화염병: 맞은 적 뒤의 적에게도 1 피해,","name:'리오',cls:'ranged',rar:1,atk:2,hp:5,skill:'firebomb',sv:2,desc:'화염병: 맞은 적 뒤의 적에게도 2 피해,");
+rep1("name:'엠마',cls:'support',rar:1,atk:0,hp:7,","name:'엠마',cls:'support',rar:1,atk:0,hp:9,");
+rep1("name:'미루',cls:'magic',rar:1,atk:2,hp:5,","name:'미루',cls:'magic',rar:1,atk:2,hp:6,");
+rep1("name:'성벽',cls:'building',fixed:true,rar:0,atk:0,hp:13,","name:'성벽',cls:'building',fixed:true,rar:0,atk:0,hp:15,");
+rep1("name:'투석기',cls:'building',fixed:true,rar:1,atk:0,hp:8,","name:'투석기',cls:'building',fixed:true,rar:1,atk:0,hp:10,");
+rep1("name:'버섯 고리',cls:'building',fixed:true,rar:1,atk:0,hp:8,skill:'shroom',sv:1,desc:'포자 고리: 내 턴마다 같은 줄 적 모두 독 1'","name:'버섯 고리',cls:'building',fixed:true,rar:1,atk:0,hp:10,skill:'shroom',sv:2,desc:'포자 고리: 내 턴마다 같은 줄 적 모두 독 2'");
+rep1("name:'덩굴 벽',cls:'building',fixed:true,rar:0,atk:0,hp:10,","name:'덩굴 벽',cls:'building',fixed:true,rar:0,atk:0,hp:12,");
+rep1("name:'용암 구덩이',cls:'building',fixed:true,rar:1,atk:0,hp:7,","name:'용암 구덩이',cls:'building',fixed:true,rar:1,atk:0,hp:9,");
+const sc=[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);sc.forEach(c=>new Function(c));
+fs.writeFileSync('index.html',s);console.log('ok');

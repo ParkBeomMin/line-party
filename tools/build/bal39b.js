@@ -1,0 +1,12 @@
+const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+const rep1=(a,b)=>{const n=s.split(a).length-1;if(n!==1)throw new Error('count '+n+': '+a.slice(0,90));s=s.replace(a,b)};
+rep1("if(v.skill==='reckless')atk+=skillVal(u);","if(v.skill==='reckless')atk+=u.star;");
+rep1("name:'라그',cls:'melee',rar:1,atk:3,hp:6,skill:'reckless',sv:1,desc:'무모: 공격 피해 +1,","name:'라그',cls:'melee',rar:1,atk:3,hp:5,skill:'reckless',sv:1,desc:'무모: 공격 피해 +1 (합체 ◆마다 +1),");
+rep1("name:'고르',cls:'support',rar:1,atk:0,hp:7,","name:'고르',cls:'support',rar:1,atk:0,hp:9,");
+rep1("name:'투석기',cls:'building',fixed:true,rar:1,atk:0,hp:10,","name:'투석기',cls:'building',fixed:true,rar:1,atk:0,hp:12,");
+rep1("name:'덩굴 벽',cls:'building',fixed:true,rar:0,atk:0,hp:12,","name:'덩굴 벽',cls:'building',fixed:true,rar:0,atk:0,hp:14,");
+rep1("name:'저주 토템',cls:'building',fixed:true,rar:2,atk:0,hp:9,","name:'저주 토템',cls:'building',fixed:true,rar:2,atk:0,hp:11,");
+rep1("name:'밤톨',cls:'melee',rar:1,atk:2,hp:8,","name:'밤톨',cls:'melee',rar:1,atk:3,hp:8,");
+rep1("name:'리아',cls:'ranged',rar:1,atk:2,hp:5,","name:'리아',cls:'ranged',rar:1,atk:3,hp:5,");
+const sc=[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);sc.forEach(c=>new Function(c));
+fs.writeFileSync('index.html',s);console.log('ok');

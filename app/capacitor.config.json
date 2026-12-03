@@ -1,0 +1,20 @@
+{
+  "appId": "io.github.parkbeommin.lineparty",
+  "appName": "히어로 레인",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#16122a",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}
