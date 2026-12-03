@@ -1,0 +1,13 @@
+function showArenaC(){screen='arena';ensureDeck();tickChests();checkSeason();
+  const li=leagueIdx(save.trophies),L=LEAGUES[li],N=LEAGUES[li+1];const best=Math.max(save.season.best|0,li);const R=SEASON_REWARD(best);const bw=brawlState();const W=WL();
+  const others=Object.keys(WARLORDS).filter(k=>k!==save.warlord);const rv=WARLORDS[others[(dayKey()+save.trophies)%others.length]];
+  app.innerHTML=`<div class="screen arenaC"><div class="topbar"><button class="back" id="bk">← 로비</button><span class="h2">아레나</span>${resBar()}</div>
+  <div class="aCleague" style="--lc:${L.c}"><div class="aCcrest"><img src="assets/u_crest.webp?v=${ASSET_V}" alt=""><i class="argem"></i><b class="arno">${li+1}</b></div><div class="aCli"><b>${L.n} 리그</b><div class="aCtr">${ico('trophy','mi')}${save.trophies}${N?` / ${N.t}`:''}</div><div class="bar"><i style="width:${N?Math.min(100,(save.trophies-L.t)/(N.t-L.t)*100):100}%"></i></div>${N?`<small>다음: <span style="color:${N.c}">${N.n} 리그</span></small>`:''}</div></div>
+  <div class="aCme" style="--fc:${FAC[W.fac].c}"><img class="aCwl" src="assets/k_${W.art}.webp?v=${ASSET_V}" alt=""><div class="aCname">${W.n} <small>Lv${wlLv()}</small></div><div class="aCdeck">${save.deck.slice(0,8).map(id=>`<div class="aCd t${tierOf(id)}">${portrait(id)}</div>`).join('')}</div><div class="aCpw">${ico('bolt','pwi')}<b>${deckPower()}</b><small>파티 전투력</small><button class="aCedit" id="arParty">파티 편집</button></div></div>
+  <div class="aCrival"><img class="aCwl" src="assets/k_${rv.art}.webp?v=${ASSET_V}" alt=""><div class="aCq">?</div><div class="aCname">다음 상대</div><small class="aCrs">비슷한 트로피의 실제 유저 덱</small></div>
+  <div class="aCvs">VS</div>
+  <button class="aCfight" id="arGo">${ico('battle','fi')}<span>전투</span></button>
+  <div class="aCside"><button class="aBtile wide" id="arSeason">${chestSVG(R.chest)}<span>시즌 보상<small>${fmtDH(seasonLeft())} 후</small></span></button><button class="aBtile wide" id="arBrawl">${ico('battle')}<span>오늘의 규칙전<small>${twistToday().n} · ${bw.w}/${BRAWL_MAX}</small></span></button><button class="aBtile wide" id="arRank">${ico('trophy')}<span>순위<small>전체 랭킹</small></span></button></div>
+  <div class="archest"><div class="chests2" id="chests">${chestSlotsHTML()}</div></div></div>`;
+  bind('#bk',showLobby);bind('#arGo',startArena);bind('#arParty',showHeroes);bind('#arRank',showSeason);bind('#arSeason',showSeason);bind('#arBrawl',startBrawl);bindChests();
+}

@@ -1,0 +1,13 @@
+const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+const R=(a,b)=>{if(!s.includes(a))throw new Error('miss: '+a.slice(0,90));s=s.split(a).join(b)};
+R("const VERSION='v3.15 베타';","const VERSION='v3.15.1 베타';");
+R("function freeAd(){","function adOn(){return inNativeApp()} // 광고 보상은 앱에만\nfunction freeAd(){");
+R("function showRewardAd(kind,label,onReward){\n","function showRewardAd(kind,label,onReward){\n  if(!adOn())return;\n");
+R("${adLeft('chest')>0?`<span class=\"adchip\"","${adOn()&&adLeft('chest')>0?`<span class=\"adchip\"");
+R("${c.st==='unlocking'?`<button class=\"btn grn\" id=\"cAd\"","${adOn()&&c.st==='unlocking'?`<button class=\"btn grn\" id=\"cAd\"");
+R("cur:'ad',dis:adLeft('gems')<=0}\n  ];","cur:'ad',dis:adLeft('gems')<=0}\n  ].filter(it=>it.cur!=='ad'||adOn());");
+R("<button class=\"btn sm grn\" data-ad=\"${id}\" ${adLeft('chest')>0?'':'disabled'}>${adW('광고 -30분','무료 -30분')}</button>","${adOn()?`<button class=\"btn sm grn\" data-ad=\"${id}\" ${adLeft('chest')>0?'':'disabled'}>${adW('광고 -30분','무료 -30분')}</button>`:''}");
+R("${cfg.mode==='arena'&&win&&gold>0?`<button class=\"btn grn sm\" id=\"rDbl\"","${adOn()&&cfg.mode==='arena'&&win&&gold>0?`<button class=\"btn grn sm\" id=\"rDbl\"");
+R("${cfg.mode==='arena'&&!win&&dT<0?`<button class=\"btn grn sm\" id=\"rProt\"","${adOn()&&cfg.mode==='arena'&&!win&&dT<0?`<button class=\"btn grn sm\" id=\"rProt\"");
+[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>new Function(m[1]));
+fs.writeFileSync('index.html',s);console.log('ok');

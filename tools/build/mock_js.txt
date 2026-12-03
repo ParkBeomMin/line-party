@@ -1,0 +1,34 @@
+/* ==== 시안 B (mock) ==== */
+function showArenaB(){screen='arena';ensureDeck();tickChests();checkSeason();
+  const li=leagueIdx(save.trophies),L=LEAGUES[li],N=LEAGUES[li+1];const best=Math.max(save.season.best|0,li);const R=SEASON_REWARD(best);const bw=brawlState();
+  const heroes=save.deck.slice(0,4);
+  const lanes=[0,1,2,3].map(i=>{const id=heroes[i];const c=save.chests[i];return `<div class="lnB" style="--i:${i}"><div class="lnHero">${id?`<img src="assets/${lobbyArt(id)}.webp?v=${ASSET_V}" alt="">`:''}</div></div>`}).join('');
+  app.innerHTML=`<div class="screen arenaB"><div class="topbar"><button class="back" id="bk">← 로비</button><span class="h2">아레나</span>${resBar()}</div>
+  <div class="aBleft">
+    <button class="aBtile" id="arParty">${ico('hero')}<span>파티</span></button>
+    <button class="aBtile" id="arRank">${ico('trophy')}<span>순위</span></button>
+    <button class="aBtile wide" id="arSeason">${chestSVG(R.chest)}<span>시즌 보상<small>${fmtDH(seasonLeft())} 후</small></span></button>
+    <button class="aBtile wide" id="arBrawl">${ico('battle')}<span>오늘의 규칙전<small>${twistToday().n} · ${bw.w}/${BRAWL_MAX}</small></span></button>
+  </div>
+  <div class="aBcrest" style="--lc:${L.c}"><img src="assets/u_crest.webp?v=${ASSET_V}" alt=""><i class="argem"></i><b class="arno">${li+1}</b><span class="arln">${L.n} 리그</span></div>
+  <div class="aBtro">${ico('trophy','mi')}<b>${save.trophies}</b>${N?`<span> / ${N.t}</span>`:''}<div class="bar"><i style="width:${N?Math.min(100,(save.trophies-L.t)/(N.t-L.t)*100):100}%"></i></div></div>
+  <div class="aBstage"><div class="aBfloor">${[0,1,2,3].map(i=>`<i class="lnS" style="--i:${i}"></i>`).join('')}</div><div class="aBlanes">${lanes}</div></div>
+  <div class="aBchest"><div class="chests2" id="chests">${chestSlotsHTML()}</div></div>
+  <div class="aBgo"><div class="arpw2">${ico('bolt','pwi')}<b>${deckPower()}</b><small>파티 전투력</small></div><button class="aBfight" id="arGo">${ico('battle','fi')}<span>전투</span></button></div>
+  </div>`;
+  bind('#bk',showLobby);bind('#arGo',startArena);bind('#arParty',showHeroes);bind('#arRank',showSeason);bind('#arSeason',showSeason);bind('#arBrawl',startBrawl);bindChests();
+}
+function showAttendanceB(onDone){
+  save.att=save.att||{day:0,last:0};const ready=attReady();const cur=(save.att.day|0)%30;const claimedN=(!ready&&cur===0&&save.att.last)?30:cur;const W=WL();const myC=FAC[W.fac].c;
+  document.querySelectorAll('.attfs').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='modal attfs attB';
+  const pos=i=>{const r=Math.floor(i/10),k=i%10,c=r%2?9-k:k;return {x:6+c*9.8,y:[24,54,84][r]}};
+  const pts=ATT2.map((a,i)=>pos(i));
+  const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
+  const nodes=ATT2.map((a,i)=>{const p=pos(i),done=i<claimedN,today=ready&&i===cur;const fc=a.sp?FAC[FAC_KEYS[Math.floor(i/5)%3]].c:'';
+    return `<div class="nd ${a.sp?'sp':''} ${done?'done':''} ${today?'today':''}" style="left:${p.x}%;top:${p.y}%;${a.sp?'--sc:'+fc:''}" ${today?'id="attGo"':''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${a.t==='chest'?CHESTS[a.v].n:attLabel(a)}</div><div class="ndd">${today?'오늘':(i+1)+'일'}</div>${done?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}</div>`}).join('');
+  m.innerHTML=`<div class="attbg B"></div><button class="back attbk" data-close>← 로비</button><div class="atttop B"><div class="attsub">매일 한 칸씩, 레인을 따라 깃발을 꽂아요</div><div class="atttl">출석 레인</div></div><div class="attcd">${ready?'<b>오늘 보상을 받을 수 있어요</b>':'다음 보상까지 <b id="attCd"></b>'}</div>
+   <div class="trail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${path}" class="road"/><path d="${path}" class="roadc"/><path d="${pts.slice(0,Math.max(1,claimedN+(ready?1:0))).map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ')}" class="roadd"/></svg>${nodes}</div>`;
+  app.appendChild(m);
+  m.querySelector('[data-close]').onclick=()=>{m.remove();onDone&&onDone()};
+}

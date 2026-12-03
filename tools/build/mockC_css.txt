@@ -1,0 +1,30 @@
+.arenaC{background:url(assets/bg_arena.webp?v=1) center/cover}
+.arenaC:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1a3acc 0%,#0000 32%,#0000 68%,#3a0a0acc 100%),linear-gradient(#0006,#0000 25%,#0000 60%,#000b);pointer-events:none}
+.arenaC>*{position:absolute}
+.aCleague{left:50%;top:48px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0b1a3ae0;border:2px solid #ffc54766;border-radius:16px;padding:4px 16px 4px 4px;z-index:2}
+.aCcrest{position:relative;width:110px;height:74px}
+.aCcrest img{width:100%;height:100%;object-fit:contain}
+.aCcrest .arno{font-size:24px}
+.aCli{display:flex;flex-direction:column;min-width:170px}
+.aCli b{font-size:18px;color:#ffe27a}.aCtr{font-size:14px;font-weight:900}.aCli .bar{height:6px;margin:2px 0}.aCli small{font-size:11px;opacity:.8}
+.aCme{left:14px;top:56px;bottom:112px;width:330px}
+.aCrival{right:14px;top:56px;bottom:112px;width:300px;text-align:center}
+.aCwl{position:absolute;bottom:52px;height:300px;object-fit:contain;filter:drop-shadow(0 8px 12px #000a)}
+.aCme .aCwl{left:-10px}
+.aCrival .aCwl{right:0;transform:scaleX(-1);filter:brightness(0) drop-shadow(0 0 14px #ff5a5a88);opacity:.85}
+.aCq{position:absolute;right:110px;bottom:180px;font-size:80px;font-weight:900;color:#ff8a8a;text-shadow:0 0 20px #ff3a3a,0 4px 0 #000}
+.aCname{position:absolute;bottom:26px;font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 #000}
+.aCme .aCname{left:8px}.aCrival .aCname{right:16px}.aCname small{font-size:13px;color:#ffe27a}
+.aCrs{position:absolute;right:16px;bottom:8px;font-size:12px;opacity:.85}
+.aCdeck{position:absolute;left:170px;top:20px;display:grid;grid-template-columns:repeat(2,52px);gap:5px}
+.aCd{width:52px;height:52px;border-radius:9px;overflow:hidden;border:2px solid var(--tc,#888)}
+.aCd.t0{--tc:#c9d0da}.aCd.t1{--tc:#5fb0ff}.aCd.t2{--tc:#c77dff}.aCd.t3{--tc:#ffc04d}
+.aCd .pt{width:100%;height:100%}
+.aCpw{position:absolute;left:8px;bottom:-2px;display:flex;align-items:center;gap:6px;font-size:17px;font-weight:900}
+.aCpw small{font-size:11px;opacity:.75}
+.aCedit{margin-left:6px;font-size:12px;font-weight:800;background:#ffffff1f;border:1.5px solid #ffffff55;border-radius:10px;padding:3px 9px}
+.aCvs{left:50%;top:196px;transform:translateX(-50%);font-size:80px;font-weight:900;font-style:italic;color:#ffe27a;text-shadow:0 5px 0 #8a4a00,0 0 30px #ffb84daa;z-index:2}
+.aCfight{left:50%;top:310px;width:250px;margin-left:-125px;height:78px;border-radius:18px;background:linear-gradient(#ffe27a,#f0a52a);border:3px solid #fff3c4;box-shadow:0 5px 0 #8a4a00,0 0 26px #ffc54799;color:#4a2400;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;z-index:2;animation:acp 1.6s ease-in-out infinite}
+.aCfight .fi{position:static;margin:0;width:50px;height:50px}
+.aCside{right:14px;top:56px;width:190px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.aCside .aBtile{height:50px}
