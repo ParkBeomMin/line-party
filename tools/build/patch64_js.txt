@@ -1,0 +1,23 @@
+/* ---- 출석 보상 30일 (v3.23) ---- */
+const ATT2=(()=>{const g=[200,300,400,500,600,800],gm=[5,10,10,15,15,20],du=[20,30,40,50,60,80],ch=['wood','silver','silver','gold','gold','gold'],sp=[{t:'chest',v:'gold'},{t:'pick',v:2,c:3},{t:'chest',v:'epic'},{t:'pick',v:2,c:5},{t:'chest',v:'epic'},{t:'pick',v:3,c:2}];const o=[];for(let r=0;r<6;r++)o.push({t:'gold',v:g[r]},{t:'gems',v:gm[r]},{t:'dust',v:du[r]},{t:'chest',v:ch[r]},Object.assign({sp:1},sp[r]));return o})();
+function attLabel(a){return a.t==='chest'?CHESTS[a.v].n:a.t==='pick'?(a.v===3?'전설 카드':'영웅 카드')+' ×'+a.c:String(a.v)}
+function attIcon(a){return a.t==='gold'?ico('coin','ai2'):a.t==='gems'?ico('gem','ai2'):a.t==='dust'?'<span class="adust">✦</span>':a.t==='chest'?chestSVG(a.v):`<div class="apick t${a.v}"><span>?</span></div>`}
+function showAttendance(onDone){
+  save.att=save.att||{day:0,last:0};const ready=attReady();const cur=(save.att.day|0)%30;const claimedN=(!ready&&cur===0&&save.att.last)?30:cur;const W=WL();
+  document.querySelectorAll('.attfs').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='modal attfs';
+  const cells=ATT2.map((a,i)=>{const done=i<claimedN,today=ready&&i===cur;return `<div class="ac ${a.sp?'sp':''} ${done?'done':''} ${today?'today':''}" ${today?'id="attGo"':''}><div class="acd">${today?'오늘':(i+1)+'일째'}</div><div class="aci">${attIcon(a)}</div><div class="acv">${attLabel(a)}</div>${done?'<div class="ack2">✔</div>':''}${today?'<div class="acget">받기!</div>':''}</div>`}).join('');
+  m.innerHTML=`<div class="attbg"></div><img class="attwl" src="assets/k_${W.art}.webp?v=${ASSET_V}" alt="" draggable="false"><button class="back attbk" data-close>← 로비</button><div class="atttop"><div class="attsub">매일 접속하고 보상을 받으세요!</div><div class="atttl">출석 보상</div></div><div class="attcd">${ready?'<b>오늘 보상을 받을 수 있어요</b>':'다음 보상까지 <b id="attCd"></b>'}</div><div class="attgrid3">${cells}</div>`;
+  app.appendChild(m);
+  let tm=0;const close=()=>{clearInterval(tm);m.remove();onDone&&onDone()};
+  m.querySelector('[data-close]').onclick=()=>{sfx('tick');close()};
+  const cd=()=>{const e=m.querySelector('#attCd');if(!e)return;const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);e.textContent=fmtT((mid-n)/1000)};cd();tm=setInterval(()=>{if(!m.isConnected)return clearInterval(tm);cd()},1000);
+  const gr=m.querySelector('.attgrid3');const row=Math.floor((ready?cur:Math.max(0,claimedN-1))/5);requestAnimationFrame(()=>{const c=gr.children[row*5];if(c)gr.scrollTop=Math.max(0,c.offsetTop-6)});
+  const g=m.querySelector('#attGo');if(g)g.onclick=()=>{const a=ATT2[cur];save.att.last=dayKey();save.att.day=(cur+1)%30;persist();track('attendance',{day:cur+1});clearInterval(tm);m.remove();
+    const after=()=>showAttendance(onDone);
+    if(a.t==='gold'){save.gold+=a.v;persist();sfx('coin');toast('골드 +'+a.v);after()}
+    else if(a.t==='gems'){save.gems+=a.v;persist();sfx('coin');toast('보석 +'+a.v);after()}
+    else if(a.t==='dust'){save.dust=(save.dust|0)+a.v;persist();sfx('coin');toast('룬 가루 +'+a.v);after()}
+    else if(a.t==='chest'){openChestModal(a.v,after)}
+    else{queuePick(a.v,a.c,'출석 '+(cur+1)+'일째');showPick(after)}};
+}

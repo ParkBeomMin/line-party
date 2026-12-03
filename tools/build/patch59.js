@@ -1,0 +1,8 @@
+const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+const R=(a,b)=>{if(!s.includes(a))throw new Error('miss: '+a.slice(0,90));s=s.replace(a,b)};
+R("function betaN(){","const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSc-PdektEWxmc5bZoA4NFHv9_blNanu3HRvebDuY1kLvTWEHA/viewform';\nfunction feedbackUrl(){const ua=navigator.userAgent;const m=ua.match(/Android [\\d.]+;[^)]*/);const dev=(m?m[0].replace(/; wv/,'').trim():ua.slice(0,60));const info=VERSION+(save.beta?' · 테스터 '+Math.min(14,betaN())+'일':'')+' · '+dev;return FB_FORM+'?usp=pp_url&entry.1189017881='+encodeURIComponent('라인 파티 (Line Party)')+'&entry.1950440059='+encodeURIComponent(info)}\nfunction openFeedback(){track('feedback_open',{});const a=document.createElement('a');a.href=feedbackUrl();a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}\nfunction betaN(){");
+R("  <div class=\"setrow\"><span>소리</span>","  ${inNativeApp()?`<div class=\"setrow\"><span>의견 보내기 <small style=\"opacity:.6\">(버그, 불편한 점, 하고 싶은 말)</small></span><button class=\"btn sm grn\" id=\"stFb\">의견 보내기</button></div>`:''}\n  <div class=\"setrow\"><span>소리</span>");
+R("<div class=\"btns\"><button class=\"btn\" id=\"btOk\">","<div class=\"btns\"><button class=\"btn sub sm\" id=\"btFb\">의견 보내기</button><button class=\"btn\" id=\"btOk\">");
+R("sfx('fanfare');m.querySelector('#btOk').onclick=","sfx('fanfare');m.querySelector('#btFb').onclick=openFeedback;m.querySelector('#btOk').onclick=");
+[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>new Function(m[1]));
+fs.writeFileSync('index.html',s);console.log('ok');

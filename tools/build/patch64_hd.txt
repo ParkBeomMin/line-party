@@ -1,0 +1,40 @@
+let hdTab='info',hdLv=null,hdId=null;
+function heroDetail(id,tab){
+  if(hdId!==id){hdId=id;hdLv=null}if(tab)hdTab=tab;
+  const v=V(id),o=save.owned[id],t=tierOf(id),b=baseOf(id);const atk=!(v.cls==='support'||v.cls==='building');
+  const line=versionsOf(b).map(x=>{const ow=save.owned[x];return `<div class="evo ${x===id?'cur':''} t${tierOf(x)}" data-go="${x}"><div class="art" ${ow?'':'style="filter:brightness(.15) saturate(0)"'}>${portrait(x)}</div><div style="color:${RAR[tierOf(x)].c}">${RAR[tierOf(x)].n}</div></div>`}).join('<span class="arr">›</span>');
+  const inD=o?save.deck.filter(x=>x===id).length:0;
+  let st0=null,ei=null,right='',dots={};
+  if(o){st0=baseStats(id,o.lv,1,o.rb,sbOf(b));ei=evoInfo(id);const R=sbReq(b);
+    dots={info:canLevel(id)&&save.gold>=lvGold(id)&&o.lv<MAX_LV,evo:ei.ok,rb:o.lv>=MAX_LV&&(o.rb|0)<rbMax(id)&&save.bestLeague>=RB_LEAGUE,rune:!!(R&&save.bestLeague>=SB_LEAGUE&&bestLv(b)>=R.lv&&(save.dust|0)>=R.dust&&save.gold>=R.gold)}}
+  if(!o){right=`<div class="hd5msg">아직 발견하지 못한 버전이에요.<br>상자에서 한 장 이상 얻으면 진화 대상으로 열려요.</div><div class="evoline">${line}</div>`}
+  else if(hdTab==='info'){const L=hdLv==null?o.lv:hdLv;const s1=baseStats(id,L,1,o.rb,sbOf(b)),s2=L<MAX_LV?baseStats(id,L+1,1,o.rb,sbOf(b)):null;const max=o.lv>=MAX_LV;const need=max?0:lvNeed(id);const g=max?0:lvGold(id);
+    const rows=[[`<b>${v.desc}</b>`,'sk'],t===3&&v.exd?[`<span style="color:#ffd667">전설 스킬 · ${v.exd}</span>`,'lg']:v.exd?[`<span style="opacity:.6">전설 등급이 되면 · ${v.exd}</span>`,'lg off']:null,EX[b]&&!HEROES[b].token?[`<span style="color:${isAwake(id,o.lv,o.rb)?'#7dffd8':'#ffffff90'}">각성${isAwake(id,o.lv,o.rb)?' 완료':' (전설 버전 초월 1단계에서 열림)'} · ${AWD[EX[b].id]||''}</span>`,'aw']:null,v.cls==='building'?null:[mergeTxt(id),'mg'],[`${FAC[v.fac].n} · ${FAC[v.fac].s2.replace('2기 이상: ','2기: ')} / ${FAC[v.fac].s4.replace('4기 이상: ','4기: ')}`,'fc']].filter(Boolean);
+    right=`<div class="hd5lv"><button class="hd5ar" id="lvP" ${L<=1?'disabled':''}>‹</button><b>레벨 ${L}${L===o.lv?'':' <small>(미리보기)</small>'}</b><button class="hd5ar" id="lvN" ${L>=MAX_LV?'disabled':''}>›</button></div>
+      <div class="hd5st">${atk?`<span class="a">⚔ ${s1.a}${s2?` <i>»</i> ${s2.a}`:''}</span>`:''}<span class="h">♥ ${s1.h}${s2?` <i>»</i> ${s2.h}`:''}</span></div>
+      <div class="hd5rows">${rows.map(r=>`<div class="hd5row ${r[1]}"><i></i><div>${r[0]}</div></div>`).join('')}</div>
+      <div class="hd5up"><span class="hd5lvc">${o.lv}</span><div class="hd5bar ${canLevel(id)?'ok':''}"><i style="width:${max?100:Math.min(100,o.cards/need*100)}%"></i><b>${max?'MAX':o.cards+' / '+need}</b></div>
+      <button class="btn ${canLevel(id)?'grn':'sub'} hd5ub" id="dUp" ${!max&&canLevel(id)&&save.gold>=g?'':'disabled'}>${max?'최대 레벨':`레벨업<small><span class="coin" style="width:11px;height:11px"></span>${g}</small>`}</button></div>`}
+  else if(hdTab==='evo'){right=`<div class="hd5h">진화</div><div class="hd5p">같은 버전 카드를 모아 상위 등급 버전으로 바꿔요.</div><div class="evoline">${line}</div>${ei.max?'<div class="hd5p">가장 높은 등급이에요</div>':`<button class="btn sm ${ei.ok?'':'sub'}" id="dEvo" ${ei.ok?'':'disabled'}>진화 · 카드 ${ei.E.need}장 → ${V(ei.nx).name} ${ei.E.get}장 · <span class="coin" style="width:10px;height:10px"></span>${ei.E.gold}</button><div class="hd5p">${ei.ok?'진화할 수 있어요!':ei.why}</div>`}`}
+  else if(hdTab==='rb'){right=`<div class="hd5h">초월 ${rbStars(id,o.rb)} <small>${o.rb|0}/${rbMax(id)}</small></div><div class="hd5p">Lv${MAX_LV}에서 초월하면 Lv1로 돌아가고 별 +1, 공격·체력 +30%와 스킬 수치 +5를 영구로 받아요.${save.bestLeague<RB_LEAGUE?'<br>'+LEAGUES[RB_LEAGUE].n+' 리그부터 열려요':''}</div>${lvPreview(id,o)}${(o.lv>=MAX_LV&&(o.rb|0)<rbMax(id))?`<button class="btn sm ${save.bestLeague>=RB_LEAGUE?'grn':'sub'}" id="dRb" ${save.bestLeague>=RB_LEAGUE&&save.gold>=rbGold(id,o)?'':'disabled'}>초월 ${ROM[(o.rb|0)+1]} · <span class="coin" style="width:10px;height:10px"></span>${rbGold(id,o)}</button>`:(o.rb|0)>=rbMax(id)?'<div class="hd5p">초월을 모두 마쳤어요</div>':`<div class="hd5p">Lv${MAX_LV}가 되면 초월할 수 있어요 (지금 Lv${o.lv})</div>`}`}
+  else{right=`<div class="hd5h">룬 각인</div>${sbHTML(id)||'<div class="hd5p">이 카드는 룬을 새길 수 없어요</div>'}`}
+  const tabs=[['info','정보'],['evo','진화'],['rb','초월'],['rune','룬 각인']];
+  const m=modal(`<div class="hd5" style="--fc:${FAC[v.fac].c};--tc:${RAR[t].c}">
+    <div class="hd5l"><button class="back hd5bk" data-close>← 파티</button><div class="hd5fac">${facIcon(v.fac,'ci')}<b>${FAC[v.fac].n}</b><small>${CLS[v.cls].n}</small></div>
+      <div class="hd5ttl"><span style="color:${RAR[t].c}">◆ ${RAR[t].n}</span><b>${v.name}</b>${inD?'<small>덱에 있음</small>':''}</div>
+      <div class="hd5stage"><div class="hd5ring"></div><img class="hd5art" src="assets/${lobbyArt(id)}.webp?v=${ASSET_V}" alt="" draggable="false" ${o?'':'style="filter:brightness(0) opacity(.55)"'} onerror="this.style.display='none'"></div>
+      ${o?`<div class="hd5stat">${atk?`<span class="a">${st0.a}</span>`:''}<span class="p">${ico('bolt','pwi')}${heroPower(id,o)}</span><span class="h">${st0.h}</span></div><div class="hd5rb">${rbStars(id,o.rb)}</div>`:''}
+      ${o?`<div class="hd5dk">${!inD?`<button class="btn sm" id="dDeck">${sameBaseInDeck(id)?V(sameBaseInDeck(id)).name+' 대신 넣기':'덱에 넣기'}</button>`:'<button class="btn sm sub" id="dOut">덱에서 빼기</button>'}</div>`:''}</div>
+    <div class="hd5r">${right}</div>
+    <nav class="hd5tabs">${tabs.map(([k,n])=>`<button class="${hdTab===k?'on':''}" data-tab="${k}" ${o?'':'disabled'}>${n}${dots[k]?'<i class="dot"></i>':''}</button>`).join('')}</nav></div>`,showHeroes);
+  m.classList.add('hdfs');
+  m.querySelectorAll('[data-go]').forEach(e=>e.onclick=()=>{m.remove();heroDetail(e.dataset.go)});
+  m.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>{sfx('tick');m.remove();heroDetail(id,e.dataset.tab)});
+  const lp=m.querySelector('#lvP'),ln=m.querySelector('#lvN');if(lp)lp.onclick=()=>{hdLv=Math.max(1,(hdLv==null?o.lv:hdLv)-1);m.remove();heroDetail(id)};if(ln)ln.onclick=()=>{hdLv=Math.min(MAX_LV,(hdLv==null?o.lv:hdLv)+1);m.remove();heroDetail(id)};
+  const up=m.querySelector('#dUp');if(up)up.onclick=()=>{if(!canLevel(id)||save.gold<lvGold(id))return;(save.guide=save.guide||{}).up=1;save.gold-=lvGold(id);o.cards-=lvNeed(id);const sbB=sbOf(baseOf(id)),pre=baseStats(id,o.lv,1,o.rb,sbB);o.lv++;hdLv=null;persist();qp('upgrade');sfx('levelup');m.remove();const post=baseStats(id,o.lv,1,o.rb,sbB);heroDetail(id);lvUpFx(v,o.lv,post.a-pre.a,post.h-pre.h)};
+  const evb=m.querySelector('#dEvo');if(evb)evb.onclick=()=>{const r=doEvolve(id);if(!r)return;sfx('win');m.remove();evolveFx(id,r.nx,r.E.get)};
+  const rbBtn=m.querySelector('#dRb');if(rbBtn)rbBtn.onclick=()=>doReborn(id,m);
+  const sbBtn=m.querySelector('#dSb');if(sbBtn)sbBtn.onclick=()=>doSoulbind(id);
+  const dd=m.querySelector('#dDeck');if(dd)dd.onclick=()=>{const sb2=sameBaseInDeck(id);if(sb2)save.deck[save.deck.indexOf(sb2)]=id;else if(save.deck.length<8)save.deck.push(id);else{swapPick=id;m.remove();showHeroes();return}persist();sfx('place');m.remove();heroDetail(id)};
+  const dO=m.querySelector('#dOut');if(dO)dO.onclick=()=>{if(save.deck.length<=1)return;save.deck.splice(save.deck.lastIndexOf(id),1);persist();sfx('tick');m.remove();heroDetail(id)};
+}

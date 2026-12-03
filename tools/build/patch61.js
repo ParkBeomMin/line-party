@@ -1,0 +1,9 @@
+const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+const R=(a,b)=>{if(!s.includes(a))throw new Error('miss: '+a.slice(0,90));s=s.replace(a,b)};
+R("const VERSION='v3.21 베타';","const VERSION='v3.22 베타';");
+R("(function(){try{const p=localStorage.getItem('lineparty_lang');const want=p||(/^ko/i.test(navigator.language||'ko')?'ko':'en');if(want!==LANG)location.replace((LANG==='ko'?'en/index.html':'../index.html')+location.search+location.hash)}catch(e){}})();\nfunction setLang(l){try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace((LANG==='ko'?'en/index.html':'../index.html')+location.search)}",
+"function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}\n(function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();\nfunction setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}");
+R("<button class=\"btn sm\" id=\"stLang\">${LANG==='ko'?'English':'\\uD55C\\uAD6D\\uC5B4'}</button></div>","<span style=\"display:flex;gap:6px\">${[['ko','\\uD55C\\uAD6D\\uC5B4'],['en','English'],['ja','\\u65E5\\u672C\\u8A9E']].map(([l,n])=>`<button class=\"btn sm ${l===LANG?'':'sub'}\" data-lang=\"${l}\">${n}</button>`).join('')}</span></div>");
+R("  bind('#stLang',()=>setLang(LANG==='ko'?'en':'ko'));","  m.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));");
+[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].forEach(m=>new Function(m[1]));
+fs.writeFileSync('index.html',s);console.log('ok');

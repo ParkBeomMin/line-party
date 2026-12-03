@@ -1,0 +1,57 @@
+let swapPick=null;
+function c4card(id,cls,extra){const v=V(id),o=save.owned[id],t=tierOf(id);const st=baseStats(id,o.lv,1,o.rb|0,sbOf(baseOf(id)));const atk=!(v.cls==='support'||v.cls==='building');const max=o.lv>=MAX_LV,need=max?1:lvNeed(id),up=canLevel(id),evo=evoInfo(id).ok;
+  return `<div class="c4 t${t} ${cls||''}" data-id="${id}" ${extra||''} style="--tc:${RAR[t].c}"><div class="c4art">${portrait(id)}</div>${facIcon(v.fac,'c4fac')}<span class="c4a">${atk?st.a:'-'}</span><span class="c4h">${st.h}</span><span class="c4pw">${heroPower(id,o)}</span><span class="c4lv">${o.lv}</span>${isAwake(id,o.lv,o.rb)?'<span class="c4aw">각성</span>':''}${up||evo?`<span class="c4up">${evo?'진화':'강화'}</span>`:''}<div class="c4nm">${v.name}</div><div class="c4bar ${up?'ok':''}"><i style="width:${max?100:Math.min(100,o.cards/need*100)}%"></i><b>${max?'MAX':o.cards+'/'+need}</b></div></div>`}
+function deckPut(id,slot,fromSlot){const d=save.deck.slice();while(d.length<8)d.push(null);
+  if(fromSlot!=null){const a=+fromSlot;if(a===slot)return showHeroes();[d[a],d[slot]]=[d[slot],d[a]]}
+  else{const cur=d.indexOf(id);if(cur>=0){[d[cur],d[slot]]=[d[slot],d[cur]]}else{const sb=d.find(x=>x&&x!==id&&baseOf(x)===baseOf(id));if(sb){const j=d.indexOf(sb);if(j===slot)d[slot]=id;else{d[j]=d[slot];d[slot]=id}}else d[slot]=id}}
+  save.deck=d.filter(Boolean);persist();sfx('place');showHeroes()}
+function showHeroes(){
+  screen='heroes';ensureDeck();
+  const ub=unlockedBases();const W=WARLORDS[save.warlord]||WARLORDS.asten;
+  const fOk=b=>(heroFilter==='all'||HEROES[b].fac===heroFilter)&&(heroCls==='all'||HEROES[b].cls===heroCls);
+  const own=[],unk=[];
+  Object.keys(HEROES).filter(b=>!HEROES[b].token&&fOk(b)).forEach(b=>{
+    versionsOf(b).filter(id=>heroTier==='all'||tierOf(id)===+heroTier).forEach(id=>{if(save.owned[id])own.push(id);else if(!heroOwned&&ub.includes(b))unk.push(id)});
+    if(!heroOwned&&!ub.includes(b))unk.push('L:'+b);
+  });
+  own.sort((a,b)=>(save.deck.includes(b)?1:0)-(save.deck.includes(a)?1:0)||(save.deck.includes(a)?save.deck.indexOf(a)-save.deck.indexOf(b):0)||tierOf(b)-tierOf(a)||save.owned[b].lv-save.owned[a].lv);
+  const unkCard=x=>{if(x.startsWith('L:')){const b=x.slice(2);const L=LEAGUES.find(L=>L.un.includes(b));return `<div class="c4 lock"><div class="c4art" style="filter:brightness(0) opacity(.6)">${portrait(vid(b,HEROES[b].rar))}</div><div class="c4nm">???</div><div class="c4sub">${L?L.n+' 리그':''}</div></div>`}
+    const t=tierOf(x);return `<div class="c4 unk t${t}" data-ux="${x}" style="--tc:${RAR[t].c}"><div class="c4art" style="filter:brightness(.18) saturate(0)">${portrait(x)}</div><div class="c4nm" style="color:${RAR[t].c}">${RAR[t].n}</div><div class="c4sub">미발견</div></div>`};
+  const fc=f=>save.deck.filter(id=>V(id).fac===f).length;
+  const deck=Array.from({length:8},(_,i)=>{const id=save.deck[i];if(!id||!save.owned[id])return `<div class="dk4 empty" data-slot="${i}">+</div>`;return c4card(id,'dk4'+(swapPick?' swapme':''),`data-slot="${i}"`)}).join('');
+  app.innerHTML=`<div class="screen sq4"><div class="topbar sq4top"><button class="back" id="bk">← 로비</button><div class="sq4tabs">${Object.keys(WARLORDS).filter(k=>wlUnlocked(k)).map(k=>{const K=WARLORDS[k];const busy=expOf(k);return `<button class="sq4tab ${k===save.warlord?'on':''} ${busy?'busy':''}" data-sq="${k}" style="--fc:${FAC[K.fac].c}"><img src="assets/k_${K.art}.webp?v=${ASSET_V}" alt="">${K.n}${busy?' · 원정':''}</button>`}).join('')}</div>${resBar()}</div>
+  <div class="sq4band"><div class="sq4deck">${deck}</div>
+    <button class="sq4wl" id="hWl" style="--fc:${FAC[W.fac].c}"><img src="assets/k_${W.art}.webp?v=${ASSET_V}" alt=""><b>${W.n}</b><small>Lv${wlLv()} · <span class="hrt">♥</span>${wlHp()}</small><em>지휘관</em></button></div>
+  <div class="sq4mid"><span class="sq4pw">${ico('bolt','pwi')}<b>${deckPower()}</b><small>파티 전투력</small></span><span class="sq4syn">${FAC_KEYS.map(f=>`<span style="color:${FAC[f].c}">${facIcon(f,'ci')}${fc(f)}</span>`).join('')}</span><button class="btn sm" data-auto="">추천 덱</button><span class="sq4hint">${swapPick?'':'카드를 위 덱으로 끌어 놓으면 교체 · 누르면 정보'}</span></div>
+  <div class="sq4low"><div class="sq4grid" id="sqGrid">${own.map(id=>c4card(id,save.deck.includes(id)?'in':'')).join('')}${unk.map(unkCard).join('')}${!own.length&&!unk.length?'<div class="hs2none">조건에 맞는 영웅이 없어요</div>':''}</div>
+    <nav class="sq4rail"><button class="on">${ico('hero')}<span>영웅</span></button><button id="hWl2">${ico('trophy')}<span>지휘관</span></button></nav></div>
+  <div class="sq4filter">${['all',...FAC_KEYS].map(f=>`<button class="fchip ${heroFilter===f?'on':''}" data-f="${f}" ${f!=='all'?`style="--fc:${FAC[f].c}"`:''}>${f==='all'?'전체':facIcon(f,'ci')}</button>`).join('')}<i class="fsep"></i>${['all',0,1,2,3].map(t=>`<button class="fchip ${String(heroTier)===String(t)?'on':''}" data-tier="${t}" ${t!=='all'?`style="--fc:${RAR[t].c};color:${RAR[t].c}"`:''}>${t==='all'?'등급':RAR[t].n}</button>`).join('')}<i class="fsep"></i>${['all','melee','ranged','magic','support','building'].map(c=>`<button class="fchip ${heroCls===c?'on':''}" data-cls="${c}">${c==='all'?'유형':CLS[c].n}</button>`).join('')}<button class="fchip wide ${heroOwned?'':'on'}" id="fOwn">${heroOwned?'미발견도 보기':'보유만 보기'}</button></div>
+  ${swapPick&&save.owned[swapPick]?`<div class="sq4swap">${portrait(swapPick)}<b>${V(swapPick).name}</b><span>바꿀 덱 카드를 누르세요</span><button class="btn sm sub" id="swX">취소</button></div>`:''}
+  </div>`;
+  if(save.bestLeague>=EVO_LEAGUE)tutTip('evo','<b>진화</b>같은 버전 카드를 모아 상위 등급 카드로 바꿀 수 있어요. 영웅을 눌러 진화 버튼을 확인하세요.');
+  bind('#bk',()=>{swapPick=null;showLobby()});bind('#hWl',()=>{wlView=save.warlord;showWarlords()});bind('#hWl2',()=>{wlView=save.warlord;showWarlords()});bind('#swX',()=>{swapPick=null;showHeroes()});
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{sfx('tick');heroFilter=b.dataset.f;showHeroes()});
+  app.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{sfx('tick');heroTier=b.dataset.tier;showHeroes()});
+  app.querySelectorAll('[data-cls]').forEach(b=>b.onclick=()=>{sfx('tick');heroCls=b.dataset.cls;showHeroes()});
+  bind('#fOwn',()=>{heroOwned=!heroOwned;showHeroes()});
+  app.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{const k=b.dataset.sq;if(k===save.warlord)return;if(expOf(k))return toast('원정 중인 지휘관이에요');sfx('merge');setWarlord(k);toast(WARLORDS[k].n+' 파티로 바꿨어요');showHeroes()});
+  app.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{const d=autoDeck(null);save.deck=d;persist();sfx('merge');toast('덱을 자동으로 짰어요');showHeroes()});
+  app.querySelectorAll('[data-ux]').forEach(h=>h.onclick=()=>{sfx('tick');heroDetail(h.dataset.ux)});
+  app.querySelectorAll('.dk4.empty').forEach(e=>e.onclick=()=>{if(swapPick){const p=swapPick;swapPick=null;deckPut(p,+e.dataset.slot,null)}else toast('아래 카드를 끌어다 놓으세요')});
+  const gr=app.querySelector('#sqGrid');if(gr)gr.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){gr.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  sqDrag();
+}
+function sqDrag(){const root=app.querySelector('.sq4');
+  root.querySelectorAll('.c4[data-id]').forEach(el=>{el.onpointerdown=e=>{if(e.button>0)return;const id=el.dataset.id;const fromSlot=el.dataset.slot!=null?+el.dataset.slot:null;const sx=e.clientX,sy=e.clientY;let drag=null;const sc=+app.dataset.s||1;
+    const dropAt=ev=>{const h=document.elementFromPoint(ev.clientX,ev.clientY);return h&&h.closest?h.closest('.dk4[data-slot]'):null};
+    const cleanup=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cc)};
+    const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(!drag){if(Math.hypot(dx,dy)<9)return;if(fromSlot==null&&ev.pointerType!=='mouse'&&Math.abs(dy)<Math.abs(dx)){cleanup();return}
+        drag=el.cloneNode(true);drag.classList.add('c4ghost');drag.style.width=el.offsetWidth+'px';drag.style.height=el.offsetHeight+'px';app.appendChild(drag);el.classList.add('c4src');root.classList.add('dragging')}
+      const ar=app.getBoundingClientRect();drag.style.left=((ev.clientX-ar.left)/sc-drag.offsetWidth/2)+'px';drag.style.top=((ev.clientY-ar.top)/sc-drag.offsetHeight/2)+'px';
+      root.querySelectorAll('.dk4.hov').forEach(x=>x.classList.remove('hov'));const tg=dropAt(ev);if(tg)tg.classList.add('hov');if(ev.cancelable)ev.preventDefault()};
+    const up=ev=>{cleanup();if(!drag){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<9){if(swapPick&&fromSlot!=null){const p=swapPick;swapPick=null;return deckPut(p,fromSlot,null)}sfx('tick');heroDetail(id)}return}
+      drag.remove();const tg=dropAt(ev);if(tg)deckPut(id,+tg.dataset.slot,fromSlot);else showHeroes()};
+    const cc=()=>{cleanup();if(drag){drag.remove();showHeroes()}};
+    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',cc)}});
+}

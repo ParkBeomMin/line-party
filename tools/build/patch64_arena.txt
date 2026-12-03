@@ -1,0 +1,18 @@
+/* ---- 아레나 대기 화면 (v3.23) ---- */
+let arenaTimer=null;
+function chestBack(){if(screen==='arena')showArena();else showLobby()}
+function showArena(){screen='arena';ensureDeck();tickChests();checkSeason();if(BGM.on&&BGM.mode!=='lobby')bgmStart('lobby');
+  const li=leagueIdx(save.trophies),L=LEAGUES[li],N=LEAGUES[li+1];const best=Math.max(save.season.best|0,li);const R=SEASON_REWARD(best);const bw=brawlState();
+  app.innerHTML=`<div class="screen arena2"><div class="topbar"><button class="back" id="bk">← 로비</button><span class="h2">아레나</span>${resBar()}</div>
+  <div class="arside"><button class="aricon" id="arParty">${ico('hero')}<span>파티</span>${anyUpgrade()?'<i class="dot"></i>':''}</button><button class="aricon" id="arRank">${ico('trophy')}<span>순위</span></button></div>
+  <div class="arcrest" style="--lc:${L.c}"><img src="assets/u_crest.webp?v=${ASSET_V}" alt="" draggable="false"><i class="argem"></i><b class="arno">${li+1}</b><span class="arln">${L.n} 리그</span></div>
+  <div class="artro">${ico('trophy','mi')}<b>${save.trophies}</b>${N?`<span> / ${N.t}</span>`:''}<div class="bar"><i style="width:${N?Math.min(100,(save.trophies-L.t)/(N.t-L.t)*100):100}%"></i></div></div>
+  <div class="arpw">${ico('bolt','pwi')}<b>${deckPower()}</b><small>파티 전투력</small></div>
+  <button class="arfight" id="arGo">${ico('battle','fi')}<span>전투</span></button>
+  <button class="arped l" id="arSeason"><div class="arpi">${chestSVG(R.chest)}</div><b>시즌 보상</b><small>${fmtDH(seasonLeft())} 후</small></button>
+  <button class="arped r" id="arBrawl"><div class="arpi">${ico('battle')}</div><b>오늘의 규칙전</b><small>${twistToday().n} · ${bw.w}/${BRAWL_MAX}</small>${bw.w<BRAWL_MAX?'<i class="dot"></i>':''}</button>
+  <div class="archest"><div class="chests2" id="chests">${chestSlotsHTML()}</div></div></div>`;
+  bind('#bk',showLobby);bind('#arGo',startArena);bind('#arParty',showHeroes);bind('#arRank',showSeason);bind('#arSeason',showSeason);bind('#arBrawl',startBrawl);
+  bindChests();clearInterval(arenaTimer);
+  arenaTimer=setInterval(()=>{if(screen!=='arena'){clearInterval(arenaTimer);return}tickChests();const c=document.getElementById('chests');if(c&&!document.querySelector('.modal')){c.innerHTML=chestSlotsHTML();bindChests()}},1000);
+}
