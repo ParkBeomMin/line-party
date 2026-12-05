@@ -1492,6 +1492,14 @@ html[lang=en] .hc2aw{font-size:8.5px;padding:1px 3px}html[lang=en] .hc2dk{font-s
 .lchip{overflow:visible!important}
 .lchip span{display:block;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lchip .dot{top:-5px!important;right:-5px!important;z-index:2}
+/* v3.33 */
+.lguide.side{transform:translate(-100%,-50%);flex-direction:row;gap:2px}
+.lguide.side .lgh{margin:0;animation:lgBobX .8s ease-in-out infinite}
+@keyframes lgBobX{50%{transform:translateX(5px)}}
+.nd .ndget{position:absolute;top:-44px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(#7dff6a,#2fae2a);color:#08300a;font-weight:900;font-size:13px;border-radius:12px;padding:3px 11px;border:2px solid #eaffe0;box-shadow:0 0 14px #7dff6aaa,0 3px 0 #0a5a0a;animation:ndg 1s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes ndg{50%{transform:translate(-50%,-4px)}}
+.attcd.attgo{cursor:pointer;background:linear-gradient(#7dff6a,#2fae2a);color:#08300a;font-weight:900;font-size:15px;border:2px solid #eaffe0;box-shadow:0 0 14px #7dff6a88,0 3px 0 #0a5a0a;padding:6px 16px;animation:ndg2 1.2s ease-in-out infinite}
+@keyframes ndg2{50%{transform:translateY(-2px)}}
 </style>
 </head>
 <body>
@@ -1503,7 +1511,7 @@ const LANG='ja';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.32 ベータ';
+const VERSION='v3.33 ベータ';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -2323,14 +2331,14 @@ function showAttendance(onDone){
   const pos=i=>{const r=Math.floor(i/10),k=i%10,c=r%2?9-k:k;return {x:6+c*9.8,y:[24,54,84][r]}};
   const pts=ATT2.map((a,i)=>pos(i));const pth=n=>pts.slice(0,n).map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
   const nodes=ATT2.map((a,i)=>{const p=pos(i),done=i<claimedN,today=ready&&i===cur;const fc=a.sp?FAC[FAC_KEYS[Math.floor(i/5)%3]].c:'';
-    return `<div class="nd ${a.sp?'sp':''} ${done?'done':''} ${today?'today':''}" style="left:${p.x}%;top:${p.y}%;${a.sp?'--sc:'+fc:''}" ${today?'id="attGo"':''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${attLabel(a)}</div><div class="ndd">${today?'今日':LANG==='en'?'Day '+(i+1):(i+1)+'日目'}</div>${done?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}</div>`}).join('');
-  m.innerHTML=`<div class="attbg B"></div><button class="back attbk" data-close>← ロビー</button><div class="atttop B"><div class="attsub">毎日1マスずつ、レーンに沿って旗を立てよう</div><div class="atttl">ログインレーン</div></div><div class="attcd">${ready?'<b>今日の報酬を受け取れます</b>':'次の報酬まで <b id="attCd"></b>'}</div>
+    return `<div class="nd ${a.sp?'sp':''} ${done?'done':''} ${today?'today':''}" style="left:${p.x}%;top:${p.y}%;${a.sp?'--sc:'+fc:''}" ${today?'id="attGo"':''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${attLabel(a)}</div><div class="ndd">${today?'今日':LANG==='en'?'Day '+(i+1):(i+1)+'日目'}</div>${today?'<div class="ndget">タップで受け取る</div>':''}${done?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}</div>`}).join('');
+  m.innerHTML=`<div class="attbg B"></div><button class="back attbk" data-close>← ロビー</button><div class="atttop B"><div class="attsub">毎日1マスずつ、レーンに沿って旗を立てよう</div><div class="atttl">ログインレーン</div></div>${ready?'<button class="attcd attgo" id="attGo2">今日の報酬を受け取る</button>':'<div class="attcd">次の報酬まで <b id="attCd"></b></div>'}
    <div class="trail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pth(30)}" class="road"/><path d="${pth(30)}" class="roadc"/>${claimedN+(ready?1:0)>1?`<path d="${pth(claimedN+(ready?1:0))}" class="roadd"/>`:''}</svg>${nodes}</div>`;
   app.appendChild(m);
   let tm=0;const close=()=>{clearInterval(tm);m.remove();onDone&&onDone()};
   m.querySelector('[data-close]').onclick=()=>{sfx('tick');close()};
   const cd=()=>{const e=m.querySelector('#attCd');if(!e)return;const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);e.textContent=fmtT((mid-n)/1000)};cd();tm=setInterval(()=>{if(!m.isConnected)return clearInterval(tm);cd()},1000);
-  const g=m.querySelector('#attGo');if(g)g.onclick=()=>{const a=ATT2[cur];save.att.last=dayKey();save.att.day=(cur+1)%30;persist();track('attendance',{day:cur+1});clearInterval(tm);m.remove();
+  const g=m.querySelector('#attGo'),g2=m.querySelector('#attGo2');if(g&&g2)g2.onclick=()=>g.onclick();if(g)g.onclick=()=>{const a=ATT2[cur];save.att.last=dayKey();save.att.day=(cur+1)%30;persist();track('attendance',{day:cur+1});clearInterval(tm);m.remove();
     const after=()=>showAttendance(onDone);
     if(a.t==='gold'){save.gold+=a.v;persist();sfx('coin');toast('ゴールド +'+a.v);after()}
     else if(a.t==='gems'){save.gems+=a.v;persist();sfx('coin');toast('ジェム +'+a.v);after()}
@@ -2356,6 +2364,8 @@ function guideStep(){if(!save.tut)return null;const g=save.guide=save.guide||{};
 function showGuide(){document.querySelectorAll('.lguide').forEach(e=>e.remove());if(screen!=='lobby'||document.querySelector('.modal'))return;const G=guideStep();if(!G)return;const el=app.querySelector(G.sel);if(!el)return;
   const ar=app.getBoundingClientRect(),r=el.getBoundingClientRect(),sc=ar.width/app.offsetWidth||1;const d=document.createElement('div');d.className='lguide';
   d.style.left=((r.left+r.width/2-ar.left)/sc)+'px';d.style.top=((r.top-ar.top)/sc)+'px';d.innerHTML=`<div class="gdbub">${G.txt}</div><div class="lgh">👇</div>`;app.appendChild(d);el.classList.add('lgpulse');
+  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;const cur=app.querySelector('.ltop .cur'),prof=app.querySelector('.ltop .prof');
+  if((cur&&hit(d.getBoundingClientRect(),cur.getBoundingClientRect()))||(prof&&hit(d.getBoundingClientRect(),prof.getBoundingClientRect()))){d.classList.add('side');d.innerHTML=`<div class="gdbub">${G.txt}</div><div class="lgh">👉</div>`;d.style.left=((r.left-ar.left)/sc-6)+'px';d.style.top=((r.top+r.height/2-ar.top)/sc)+'px'}
 }
 function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syncDeck();cloudAuto();defCheck();appBar()},1200);linkNudge();appNudge();
   screen='lobby';ensureDaily();tickChests();checkSeason();{const bt=betaTick();if(bt&&bt.length)setTimeout(()=>betaModal(bt),500)}if(inNativeApp()){setTimeout(notiAsk,1800);setTimeout(checkAppUpdate,2600)}if((save.picks||[]).length)setTimeout(()=>{if(screen==='lobby'&&!document.querySelector('.modal'))showPick(null)},900);if(save.promo&&!document.querySelector('.promobox'))setTimeout(()=>{if(screen==='lobby'&&save.promo)showPromo(null)},400);
@@ -3287,7 +3297,7 @@ function renderBattle(){
     BD.bot.innerHTML=`${descTxt?`<div class="tip2">${descTxt}</div>`:''}<div class="hand">${handArea}</div><div class="pilec" title="残りデッキ"><div class="pileb"></div><div class="pileb"></div><div class="pileb"><b>${(ui.pile||[]).length}</b></div><small>デッキ</small></div>
      <div class="bside"><div class="wskrow">${wskButtons()}</div>
      ${noValid?'<button class="btn sm sub" id="bPass">パス</button>':''}</div>`;
-    fitTip2();
+    fitTip2();fitTut();
     BD.bot.querySelectorAll('.card').forEach(c=>c.onpointerdown=e=>cardDrag(e,c));
     BD.bot.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(c._noClick||ui.phase!=='choose')return;ui.targeting=false;const i=+c.dataset.hi;ui.sel=ui.sel===i?-1:i;sfx('tick');renderBattle();if(ui.sel>=0&&save.tut&&save.tut.pick!==2){save.tut.pick=1;tutTip('place','<b>黄色いマスに置く</b>カードをドラッグして置くか、タップして選んでからマスをタップします。近接は前の2列、遠距離・魔法は後ろの2列に置けます。')}});
     BD.bot.querySelectorAll('[data-wsk]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wsk,S=wskAt(i),stt=wskState(i);if(stt!=='ready'||ui.phase!=='choose'){ui.info=`<b style="color:#ffd667">${i===3?'':'スキル '+(i+1)+' · '}${S.n}</b><br>${S.d}<br><span style="opacity:.7">${stt==='used'?'今回は使用済み':stt==='lock'?'指揮官Lv'+WSK_LV[i]+'で解放':stt==='queue'?'前のスキルを先に使う必要があります':stt==='wait'?(i===3?'次の自分のターンに1個溜まります':wskTurn(i)+'ターンから使えます'):'自分の番に使えます'}${i===3?'<br>溜まった一撃 '+wsOf('p').ch+'個 · 今使うと1個あたり '+strikeDmg()+' ダメージ':''}</span>`;renderBattle();return}
@@ -3453,7 +3463,10 @@ function stageInfo(i){
 /* --- 턴 배너 --- */
 function turnBanner(txt,cls){const b=document.createElement('div');b.className='tbanner '+(cls||'');b.innerHTML=`<span>${txt}</span>`;app.appendChild(b);setTimeout(()=>b.remove(),1100/SPEED)}
 /* --- 튜토리얼 --- */
-function tutTip(key,html){if(!save.tut||save.tut[key])return;let t=document.getElementById('tut');if(!t){t=document.createElement('div');t.id='tut';app.appendChild(t)}t.innerHTML=`<div class="tutbox">${html}<button class="btn sm" id="tutOk">わかりました</button></div>`;t.querySelector('#tutOk').onclick=()=>{save.tut[key]=1;persist();t.remove()}}
+function tutTip(key,html){if(!save.tut||save.tut[key])return;let t=document.getElementById('tut');if(!t){t=document.createElement('div');t.id='tut';app.appendChild(t)}t.innerHTML=`<div class="tutbox">${html}<button class="btn sm" id="tutOk">わかりました</button></div>`;t.querySelector('#tutOk').onclick=()=>{save.tut[key]=1;persist();t.remove()};fitTut()}
+function fitTut(){try{const t=document.getElementById('tut');if(!t)return;const bx=t.querySelector('.tutbox');if(screen!=='battle'){t.style.left='';t.style.top='';t.style.transform='';if(bx)bx.style.width='';return}
+  const cells=[...app.querySelectorAll('.cell')];if(!cells.length)return;const sc=+app.dataset.s||1,ar=app.getBoundingClientRect();let L=1e9,R=-1e9;cells.forEach(c=>{const q=c.getBoundingClientRect();L=Math.min(L,q.left);R=Math.max(R,q.right)});
+  const x0=((L+R)/2-ar.left)/sc+14,w=Math.min(440,app.offsetWidth-x0-200);if(w<240)return;t.style.left=x0+'px';t.style.top='52px';t.style.transform='none';if(bx)bx.style.width=w+'px'}catch(e){}}
 function tutClear(){const t=document.getElementById('tut');if(t)t.remove()}
 /* --- 배경음악 (자체 작곡, WebAudio 합성) --- */
 const BGM={on:false,timer:null,step:0,mode:'lobby',gain:null};
