@@ -1500,6 +1500,18 @@ html[lang=en] .hc2aw{font-size:8.5px;padding:1px 3px}html[lang=en] .hc2dk{font-s
 @keyframes ndg{50%{transform:translate(-50%,-4px)}}
 .attcd.attgo{cursor:pointer;background:linear-gradient(#7dff6a,#2fae2a);color:#08300a;font-weight:900;font-size:15px;border:2px solid #eaffe0;box-shadow:0 0 14px #7dff6a88,0 3px 0 #0a5a0a;padding:6px 16px;animation:ndg2 1.2s ease-in-out infinite}
 @keyframes ndg2{50%{transform:translateY(-2px)}}
+/* v3.34 말풍선 방향 */
+.lguide.gup{transform:translate(-50%,-100%);flex-direction:column}
+.lguide.gleft{transform:translate(-100%,-50%);flex-direction:row;gap:2px}
+.lguide.gright{transform:translate(0,-50%);flex-direction:row;gap:2px}
+.lguide.gdown{transform:translate(-50%,0);flex-direction:column}
+.lguide.gleft .lgh,.lguide.gright .lgh{margin:0;animation:lgBobX .8s ease-in-out infinite}
+.lguide.gright .lgh{animation-name:lgBobXr}
+.lguide.gdown .lgh{margin:0 0 -2px;animation:lgBobUp .8s ease-in-out infinite}
+@keyframes lgBobXr{50%{transform:translateX(-5px)}}
+@keyframes lgBobUp{50%{transform:translateY(-4px)}}
+.lguide.gleft,.lguide.gright,.lguide.gdown{animation:lgFade .35s ease-out both}
+@keyframes lgFade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1511,7 +1523,7 @@ const LANG='ja';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.33 ベータ';
+const VERSION='v3.34 ベータ';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -2362,10 +2374,19 @@ function guideStep(){if(!save.tut)return null;const g=save.guide=save.guide||{};
   if(!g.adv&&n>=2&&(save.cleared|0)===0)return {sel:'#bAdv',txt:'冒険マップで報酬も受け取りましょう',pos:'up',k:'adv'};
   return null}
 function showGuide(){document.querySelectorAll('.lguide').forEach(e=>e.remove());if(screen!=='lobby'||document.querySelector('.modal'))return;const G=guideStep();if(!G)return;const el=app.querySelector(G.sel);if(!el)return;
-  const ar=app.getBoundingClientRect(),r=el.getBoundingClientRect(),sc=ar.width/app.offsetWidth||1;const d=document.createElement('div');d.className='lguide';
-  d.style.left=((r.left+r.width/2-ar.left)/sc)+'px';d.style.top=((r.top-ar.top)/sc)+'px';d.innerHTML=`<div class="gdbub">${G.txt}</div><div class="lgh">👇</div>`;app.appendChild(d);el.classList.add('lgpulse');
-  const hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;const cur=app.querySelector('.ltop .cur'),prof=app.querySelector('.ltop .prof');
-  if((cur&&hit(d.getBoundingClientRect(),cur.getBoundingClientRect()))||(prof&&hit(d.getBoundingClientRect(),prof.getBoundingClientRect()))){d.classList.add('side');d.innerHTML=`<div class="gdbub">${G.txt}</div><div class="lgh">👉</div>`;d.style.left=((r.left-ar.left)/sc-6)+'px';d.style.top=((r.top+r.height/2-ar.top)/sc)+'px'}
+  const ar=app.getBoundingClientRect(),r=el.getBoundingClientRect(),sc=ar.width/app.offsetWidth||1;const d=document.createElement('div');d.className='lguide';app.appendChild(d);el.classList.add('lgpulse');
+  const hit=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+  const sab=(parseFloat(getComputedStyle(app).getPropertyValue('--sab'))||0)*sc;
+  const vb={left:Math.max(ar.left,0)+sab+4,top:Math.max(ar.top,0)+4,right:Math.min(ar.right,innerWidth)-sab-4,bottom:Math.min(ar.bottom,innerHeight)-4};
+  const avoid=['.ltop .cur','.ltop .prof','#bFight','.lstrip','.lchest','.lrail'].map(q=>app.querySelector(q)).filter(e=>e&&e!==el&&!e.contains(el)).map(e=>e.getBoundingClientRect());
+  const X=v=>(v-ar.left)/sc,Y=v=>(v-ar.top)/sc;
+  const modes=[['up','👇',X(r.left+r.width/2),Y(r.top)],['left','👉',X(r.left)-6,Y(r.top+r.height/2)],['left','👉',X(r.left)-6,Y(r.top+r.height*.8)],['right','👈',X(r.right)+6,Y(r.top+r.height/2)],['down','👆',X(r.left+r.width/2),Y(r.bottom)]];
+  d.style.animation='none';const put=m=>{d.className='lguide g'+m[0];d.innerHTML=m[0]==='right'||m[0]==='down'?`<div class="lgh">${m[1]}</div><div class="gdbub">${G.txt}</div>`:`<div class="gdbub">${G.txt}</div><div class="lgh">${m[1]}</div>`;d.style.left=m[2]+'px';d.style.top=m[3]+'px';return d.getBoundingClientRect()};
+  const fits=b=>b.left>=vb.left&&b.right<=vb.right&&b.top>=vb.top&&b.bottom<=vb.bottom;
+  let best=null;for(const m of modes){const b=put(m);if(fits(b)&&!avoid.some(a=>hit(b,a))&&!hit(b,r)){best=m;break}if(!best&&fits(b))best=best||null}
+  if(!best){best=modes.find(m=>fits(put(m)))||modes[0]}
+  const b=put(best);let dx=0,dy=0;if(b.left<vb.left)dx=vb.left-b.left;else if(b.right>vb.right)dx=vb.right-b.right;if(b.top<vb.top)dy=vb.top-b.top;else if(b.bottom>vb.bottom)dy=vb.bottom-b.bottom;
+  if(dx||dy){d.style.left=(parseFloat(d.style.left)+dx/sc)+'px';d.style.top=(parseFloat(d.style.top)+dy/sc)+'px'};d.style.animation=''
 }
 function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syncDeck();cloudAuto();defCheck();appBar()},1200);linkNudge();appNudge();
   screen='lobby';ensureDaily();tickChests();checkSeason();{const bt=betaTick();if(bt&&bt.length)setTimeout(()=>betaModal(bt),500)}if(inNativeApp()){setTimeout(notiAsk,1800);setTimeout(checkAppUpdate,2600)}if((save.picks||[]).length)setTimeout(()=>{if(screen==='lobby'&&!document.querySelector('.modal'))showPick(null)},900);if(save.promo&&!document.querySelector('.promobox'))setTimeout(()=>{if(screen==='lobby'&&save.promo)showPromo(null)},400);
