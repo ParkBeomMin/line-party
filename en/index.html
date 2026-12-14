@@ -1523,7 +1523,7 @@ const LANG='en';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.34 beta';
+const VERSION='v3.35 beta';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -3538,7 +3538,13 @@ async function admobShow(done,kind){const A=APPAD.plug;APPAD.ready=false;APPAD.i
   hs.forEach(h=>{try{h.remove()}catch(e){}});APPAD.inAd=false;
   track('app_reward',{kind,got:got?1:0});if(got)done();else toast('Watch the full ad for the reward');admobLoad()}
 function adLeft(kind){const d=dayKey();if(!save.ads||save.ads.date!==d)save.ads={date:d,n:{}};return AD_LIMIT[kind]-(save.ads.n[kind]||0)}
-function adOn(){return inNativeApp()} // 광고 보상은 앱에만
+/* 웹: AdSense H5 게임 광고 (보상형 adBreak, 게시자 ID는 스핀 디펜스와 같은 계정) */
+const H5={client:'ca-pub-7426857657290789',on:false,ready:false,inAd:false};
+(function h5Init(){try{if(inNativeApp()||window.self!==window.top)return;const prod=location.hostname==='parkbeommin.github.io';const test=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]adtest=1/.test(location.search);if(!prod&&!test)return;
+  H5.on=true;window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=o=>window.adsbygoogle.push(o);
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+H5.client;sc.setAttribute('data-ad-client',H5.client);if(test)sc.setAttribute('data-adbreak-test','on');sc.setAttribute('data-ad-frequency-hint','30s');document.head.appendChild(sc);
+  window.adConfig({preloadAdBreaks:'on',sound:'on',onReady:()=>{H5.ready=true}})}catch(e){H5.on=false}})();
+function adOn(){return inNativeApp()||(H5.on&&H5.ready)} // 앱: AdMob, 웹: H5 게임 광고가 준비됐을 때만
 function freeAd(){return inNativeApp()&&!APPAD.plug&&typeof window.adBreak!=='function'}
 function adW(a,b){return freeAd()?b:a}
 function showRewardAd(kind,label,onReward){
@@ -3549,7 +3555,11 @@ function showRewardAd(kind,label,onReward){
   if(inNativeApp()&&APPAD.plug){if(APPAD.ready){admobShow(done,kind);return}
     admobLoad();const wm=modal(`<div class="ribbon">Ad Reward</div><div class="rw">${label}</div><div class="rw" style="opacity:.75">Loading ad...</div>`);const t0=Date.now();
     const iv=setInterval(()=>{if(!wm.isConnected){clearInterval(iv);return}if(APPAD.ready){clearInterval(iv);wm.remove();admobShow(done,kind)}else if(Date.now()-t0>5000){clearInterval(iv);wm.remove();toast('No ad right now, so here it is for free');sfx('coin');track('app_reward_nofill',{kind});done()}},250);return}
-  if(typeof window.adBreak==='function'){try{window.adBreak({type:'reward',name:kind,beforeReward:show=>show(),adViewed:done,adDismissed:()=>toast('Watch the full ad for the reward'),afterAd:()=>{}});return}catch(e){}}
+  if(!inNativeApp()&&H5.on){if(H5.inAd)return;let got=false,shown=false;const bgm=BGM.on;
+    try{window.adBreak({type:'reward',name:'hl_'+kind,beforeAd(){H5.inAd=true;if(bgm)bgmStop()},afterAd(){H5.inAd=false;if(bgm&&!save.mute)bgmStart(screen==='battle'?'battle':'lobby')},
+      beforeReward(show){shown=true;show()},adDismissed(){toast('Watch the full ad for the reward')},adViewed(){if(got)return;got=true;sfx('coin');done()},
+      adBreakDone(i){H5.inAd=false;if(!shown&&!got)toast('No ad is available right now. Please try again in a moment');track('h5_ad',{kind,st:(i&&i.breakStatus)||'?'})}})}catch(e){H5.inAd=false;toast('No ad is available right now. Please try again in a moment')}
+    return}
   const m=modal(`<div class="ribbon">Ad Reward</div><div class="rw">${label}</div><div class="adbox"><div class="adph">Ad Space<br><small>Ad not connected yet. Reward in 3 sec</small></div><div class="bar"><i id="adBar" style="width:0%"></i></div></div><div class="btns"><button class="btn sub sm" data-close>Cancel</button></div>`);
   const t0=Date.now();const iv=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/3000);const b=m.querySelector('#adBar');if(!b){clearInterval(iv);return}b.style.width=k*100+'%';if(k>=1){clearInterval(iv);m.remove();sfx('coin');done()}},50);
 }
