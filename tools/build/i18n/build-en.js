@@ -12,6 +12,7 @@ let out=src.replace(RE,(t,off)=>{if(skip(t))return t;if(off>banA&&off<banB)retur
   let en=dict.get(t);if(en===undefined){const tr=t.trim();const e2=dict.get(tr);if(e2!==undefined)en=t.replace(tr,e2)}
   if(en===undefined){if(!missing.has(t))missing.set(t,src.slice(Math.max(0,off-50),off+t.length+50).replace(/\n/g,'⏎'));return t}
   if(BAD.test(en))throw new Error('bad chars in translation of '+JSON.stringify(t)+': '+JSON.stringify(en));n++;return en});
+{const D0="const days=['d','Mon',";if(!out.includes(D0))throw new Error('weekday array not found');out=out.replace(D0,"const days=['Sun','Mon',")}
 out=out.replace("const LANG='ko';","const LANG='en';").replace('<html lang="ko">','<html lang="en">');
 out=out.replace(/(["'`(=])assets\//g,'$1../assets/');
 out=out.replace(/Jua&display=swap/,'Jua&display=swap');

@@ -1543,7 +1543,7 @@ const LANG='ja';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.37 ベータ';
+const VERSION='v3.38 ベータ';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -2555,7 +2555,7 @@ function startDaily(){
   const nm=['黒い角','灰色の王冠','赤い目','嵐の牙','深淵の門番','霜顎の王','ゼンマイの女王','沼の三つ首'][Math.floor(R()*8)];const bossLook=['boss','boss2','boss3','boss4'][Math.floor(R()*4)];
   const left=bossLeft();
   const m=modal(`<h3>今日のボス</h3><div style="display:flex;gap:16px;align-items:center;text-align:left"><div style="width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;border:3px solid #ff3a6a">${cmdPortrait(bossLook)}</div>
-  <div class="rw"><b>${nm}</b> · HP ${30+lv*2} · 敵Lv${lv}<br>主力陣営 <b style="color:${FAC[bf].c}">${FAC[bf].n}</b><br>特性 <b style="color:#ff8aa8">${P.n}</b>: ${P.d}<br>固有パターン <b style="color:#ffb86b">${BOSS_SIG[bossLook].n}</b>: ${BOSS_SIG[bossLook].d}<br>${left>0?`勝利報酬: <b style="color:#ffd667">ボスの宝箱</b> (残り報酬 ${left}回)`:'今日の報酬はすべて受け取りました (勝利時30ゴールド)'}</div></div>
+  <div class="rw"><b>${nm}</b> · HP ${(30+lv*2)*DS} · 敵Lv${lv}<br>主力陣営 <b style="color:${FAC[bf].c}">${FAC[bf].n}</b><br>特性 <b style="color:#ff8aa8">${P.n}</b>: ${P.d}<br>固有パターン <b style="color:#ffb86b">${BOSS_SIG[bossLook].n}</b>: ${BOSS_SIG[bossLook].d}<br>${left>0?`勝利報酬: <b style="color:#ffd667">ボスの宝箱</b> (残り報酬 ${left}回)`:'今日の報酬はすべて受け取りました (勝利時30ゴールド)'}</div></div>
   <div class="btns"><button class="btn" id="dGo">挑戦</button><button class="btn sub" data-close>閉じる</button></div>`);
   m.querySelector('#dGo').onclick=()=>{sfx('tick');m.remove();startBattle({mode:'daily',pHp:wlHp(),bossSig:bossLook,eName:nm,eLook:bossLook,eHp:(30+lv*2)*DS,eDeck:vdeck,eLvs:elv,noise:0,passive:P.id,passiveName:P.n})};
 }
@@ -3493,7 +3493,7 @@ function stageInfo(i){
   const S=STAGES[i];const done=i<save.cleared;const t=S.t||0;
   const facs={};S.deck.forEach(b=>facs[HEROES[b].fac]=(facs[HEROES[b].fac]||0)+1);const mf=Object.entries(facs).sort((a,b)=>b[1]-a[1])[0][0];
   const m=modal(`<div class="ribbon">ステージ ${i+1}</div><div class="dwrap" style="align-items:center"><div class="sart">${cmdPortrait(S.cmd)}</div><div class="dinfo"><div class="dname">${S.n}</div>
-  <div style="font-size:13px">指揮官HP ${S.hp} · 敵 <span style="color:${RAR[t].c}">${RAR[t].n}</span> Lv${S.lv}</div>
+  <div style="font-size:13px">指揮官HP ${S.hp*DS} · 敵 <span style="color:${RAR[t].c}">${RAR[t].n}</span> Lv${S.lv}</div>
   <div style="font-size:13px">主力陣営 ${facIcon(mf,'ci')} <span style="color:${FAC[mf].c}">${FAC[mf].n}</span></div>
   <div class="sdeck">${[...new Set(S.deck)].map(b=>`<div class="sd t${toVid(b,t).split('_')[1]}">${portrait(toVid(b,t))}</div>`).join('')}</div>
   <div style="font-size:13px;color:#ffd667">${done?'クリア済み · 勝利ゴールド '+(30+i*12):'初勝利: 銀の宝箱 · 補給倉庫 +0.8/分 · ゴールド '+(30+i*12)}</div></div></div>

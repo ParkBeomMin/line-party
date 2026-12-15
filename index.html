@@ -1543,7 +1543,7 @@ const LANG='ko';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.37 베타';
+const VERSION='v3.38 베타';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -2555,7 +2555,7 @@ function startDaily(){
   const nm=['검은 뿔','잿빛 왕관','붉은 눈','폭풍 송곳니','심연의 문지기','서리 턱 왕','태엽 여왕','늪의 세 머리'][Math.floor(R()*8)];const bossLook=['boss','boss2','boss3','boss4'][Math.floor(R()*4)];
   const left=bossLeft();
   const m=modal(`<h3>오늘의 보스</h3><div style="display:flex;gap:16px;align-items:center;text-align:left"><div style="width:96px;height:96px;flex:none;border-radius:50%;overflow:hidden;border:3px solid #ff3a6a">${cmdPortrait(bossLook)}</div>
-  <div class="rw"><b>${nm}</b> · 체력 ${30+lv*2} · 적 Lv${lv}<br>주력 진영 <b style="color:${FAC[bf].c}">${FAC[bf].n}</b><br>특성 <b style="color:#ff8aa8">${P.n}</b>: ${P.d}<br>고유 패턴 <b style="color:#ffb86b">${BOSS_SIG[bossLook].n}</b>: ${BOSS_SIG[bossLook].d}<br>${left>0?`승리 보상: <b style="color:#ffd667">보스 상자</b> (남은 보상 ${left}회)`:'오늘 보상은 다 받았어요 (승리 시 30골드)'}</div></div>
+  <div class="rw"><b>${nm}</b> · 체력 ${(30+lv*2)*DS} · 적 Lv${lv}<br>주력 진영 <b style="color:${FAC[bf].c}">${FAC[bf].n}</b><br>특성 <b style="color:#ff8aa8">${P.n}</b>: ${P.d}<br>고유 패턴 <b style="color:#ffb86b">${BOSS_SIG[bossLook].n}</b>: ${BOSS_SIG[bossLook].d}<br>${left>0?`승리 보상: <b style="color:#ffd667">보스 상자</b> (남은 보상 ${left}회)`:'오늘 보상은 다 받았어요 (승리 시 30골드)'}</div></div>
   <div class="btns"><button class="btn" id="dGo">도전</button><button class="btn sub" data-close>닫기</button></div>`);
   m.querySelector('#dGo').onclick=()=>{sfx('tick');m.remove();startBattle({mode:'daily',pHp:wlHp(),bossSig:bossLook,eName:nm,eLook:bossLook,eHp:(30+lv*2)*DS,eDeck:vdeck,eLvs:elv,noise:0,passive:P.id,passiveName:P.n})};
 }
@@ -3493,7 +3493,7 @@ function stageInfo(i){
   const S=STAGES[i];const done=i<save.cleared;const t=S.t||0;
   const facs={};S.deck.forEach(b=>facs[HEROES[b].fac]=(facs[HEROES[b].fac]||0)+1);const mf=Object.entries(facs).sort((a,b)=>b[1]-a[1])[0][0];
   const m=modal(`<div class="ribbon">스테이지 ${i+1}</div><div class="dwrap" style="align-items:center"><div class="sart">${cmdPortrait(S.cmd)}</div><div class="dinfo"><div class="dname">${S.n}</div>
-  <div style="font-size:13px">지휘관 체력 ${S.hp} · 적 <span style="color:${RAR[t].c}">${RAR[t].n}</span> Lv${S.lv}</div>
+  <div style="font-size:13px">지휘관 체력 ${S.hp*DS} · 적 <span style="color:${RAR[t].c}">${RAR[t].n}</span> Lv${S.lv}</div>
   <div style="font-size:13px">주력 진영 ${facIcon(mf,'ci')} <span style="color:${FAC[mf].c}">${FAC[mf].n}</span></div>
   <div class="sdeck">${[...new Set(S.deck)].map(b=>`<div class="sd t${toVid(b,t).split('_')[1]}">${portrait(toVid(b,t))}</div>`).join('')}</div>
   <div style="font-size:13px;color:#ffd667">${done?'클리어 · 승리 골드 '+(30+i*12):'첫 승리: 은 상자 · 보급 창고 +0.8/분 · 골드 '+(30+i*12)}</div></div></div>
