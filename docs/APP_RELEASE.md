@@ -3,7 +3,8 @@
 ## 구성
 - Capacitor 8 (`app/`), appId `io.github.parkbeommin.lineparty`, appName 히어로 레인, webDir `www`.
 - 플러그인: @capacitor-community/admob, @capacitor-firebase/authentication (Google, skipNativeAuth), @capacitor/app, local-notifications, screen-orientation, status-bar, @capawesome/capacitor-app-update (인앱 업데이트 알림).
-- compileSdk, targetSdk 36. 버전은 `app/android/app/build.gradle`의 versionCode/versionName. 2026-12-03 기준 versionCode 24, versionName 1.0.23 (웹 v3.32).
+- 컴파일, 타깃 SDK 36. 버전은 `app/android/app/build.gradle`의 versionCode/versionName. 2026-12-16 기준 versionCode 26, versionName 1.0.25 (웹 v3.39, 앱/웹 구분 계측 `app_shell`). Play 최신 게시 25 (1.0.24)였고 26은 Alpha 업로드·저장, 검토 제출 대기.
+- NAS 빌드(2026-12-16~): `workspace/tools/android/build-app.sh hl`. NAS엔 rsync가 없어 같은 제외 목록으로 tar 복사. 업로드 키 SHA-256 7E:AF:84…94:7A(스핀·홈런왕과 다른 키, Play가 받아들임).
 - 일본어 앱 이름은 `values-ja`에 ヒーローレーン.
 
 ## 빌드 환경
