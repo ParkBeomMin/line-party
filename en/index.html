@@ -1555,7 +1555,7 @@ const LANG='en';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.39 beta';
+const VERSION='v3.40 beta';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -3649,7 +3649,8 @@ const GA_ID='G-J55RLM6YLL';
 // 앱 셸(Capacitor) 안에서 도는지: GA4 사용자 속성·이벤트 매개변수 app_shell = android | web (v3.39)
 const APP_SHELL=(function(){try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform())return(C.getPlatform&&C.getPlatform())||'android'}catch(e){}return'web'})();
 function track(name,params){try{if(window.gtag&&GA_ID)window.gtag('event',name,Object.assign({app_shell:APP_SHELL},params||{}))}catch(e){}}
-(function loadGA(){if(!GA_ID)return;const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('set','user_properties',{app_shell:APP_SHELL});gtag('set',{app_shell:APP_SHELL});gtag('config',GA_ID,{app_shell:APP_SHELL})})();
+// 앱 셸이면 항상 보내고, 웹이면 로컬·테스트 주소(localhost, 127.0.0.1, *.ts.net)에서는 보내지 않는다 (v3.40)
+(function loadGA(){if(!GA_ID)return;if(APP_SHELL==='web'&&/^(localhost|127\.0\.0\.1)$|\.ts\.net$/.test(location.hostname))return;const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('set','user_properties',{app_shell:APP_SHELL});gtag('set',{app_shell:APP_SHELL});gtag('config',GA_ID,{app_shell:APP_SHELL})})();
 
 /* ===================== 지휘관 ===================== */
 const WARLORDS={
