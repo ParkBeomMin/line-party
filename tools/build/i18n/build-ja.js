@@ -1,5 +1,8 @@
 const fs=require('fs');const D='build/i18n/ja/';
-const src=fs.readFileSync('index.html','utf8');
+const OGB="<!--og-->\n<meta name=\"description\" content=\"4レーンのボードにヒーローを置いて、敵の指揮官を倒す戦略カードバトル！\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:title\" content=\"ヒーローレーン\">\n<meta property=\"og:description\" content=\"4レーンのボードにヒーローを置いて、敵の指揮官を倒す戦略カードバトル！\">\n<meta property=\"og:image\" content=\"https://parkbeommin.github.io/line-party/assets/og-ja.jpg\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:url\" content=\"https://parkbeommin.github.io/line-party/ja/\">\n<meta property=\"og:locale\" content=\"ja_JP\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<!--/og-->";
+const src0=fs.readFileSync('index.html','utf8');
+// 링크 미리보기(og) 묶음은 번역 사전 대신 언어별로 통째 바꿔요
+const src=src0.replace(/<!--og-->[\s\S]*?<!--\/og-->/,()=>OGB);if(src===src0)throw new Error('og block not found');
 const ch=JSON.parse(fs.readFileSync(D+'chunks_ja.json','utf8'));
 const dict=new Map();
 const g=JSON.parse(fs.readFileSync(D+'glossary_ja.json','utf8'));Object.entries(g).forEach(([k,v])=>dict.set(k,v));
