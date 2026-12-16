@@ -13,9 +13,9 @@ function env(nowMs){
   const ctx={Date:FakeDate,Math,JSON,Array,Object,String,Number,console,
     save:{gold:0,gems:0,dust:0},cfg:{mode:'arena'},st:{},ga:[],toasts:[],chests:[],
     persist(){},track(e,p){ctx.ga.push([e,p])},toast(t){ctx.toasts.push(t)},sfx(){},addDust(n){ctx.save.dust+=n},
-    openChestModal(t,after){ctx.chests.push(t);after()},inNativeApp(){return ctx.app},app:false,
+    openChestModal(t,after,opt){ctx.chests.push(t);ctx.opts=(ctx.opts||[]);ctx.opts.push(opt||null);after()},rr:(a,b)=>a+Math.floor(Math.random()*(b-a+1)),inNativeApp(){return ctx.app},app:false,
     showRewardAd(kind,label,cb){ctx.adKinds=(ctx.adKinds||[]);ctx.adKinds.push(kind);cb()},adW:(a,b)=>a};
-  vm.createContext(ctx);vm.runInContext(CODE+'\nthis.API={passState,passLv,passAdd,passBattle,passLeft,passWarn,passCanAd,passClaim,passAd,PASS_REW,SEASON_EPOCH,SEASON_LEN,DAY,seasonNo,CHESTS,QUEST_POOL,ATT2,SEASON_REWARD,dayKey}',ctx);
+  vm.createContext(ctx);vm.runInContext(CODE+'\nthis.API={chestCash,PASS_AD_DUST,passState,passLv,passAdd,passBattle,passLeft,passWarn,passCanAd,passClaim,passAd,PASS_REW,SEASON_EPOCH,SEASON_LEN,DAY,seasonNo,CHESTS,QUEST_POOL,ATT2,SEASON_REWARD,dayKey}',ctx);
   ctx.setNow=t=>{now=t};return ctx}
 
 let ok=0;const T=(n,f)=>{f();ok++;console.log('ok  '+n)};
@@ -59,6 +59,12 @@ T('광고 한 번 더: 앱에서만, 받은 상자 칸만, 칸마다 1번, 종�
   assert.equal(A.passCanAd(4),false); c.app=true; assert.equal(A.passCanAd(4),true);assert.equal(A.passCanAd(3),false);assert.equal(A.passCanAd(14),false);
   A.passAd(4,()=>{});A.passAd(4,()=>{});assert.deepEqual(c.adKinds,['pass']);assert.equal(A.passCanAd(4),false);assert.deepEqual(c.chests,['wood','silver','wood'])});
 
+T('광고 한 번 더 상자: 보석 0, 골드·룬 가루는 더',()=>{const c=env(S0+DAY),A=c.API;c.app=true;A.passAdd(1200,'quest');
+  for(let i=0;i<30;i++)A.passClaim(i,()=>{});c.opts=[];for(const i of [4,9,14,19,24,29])A.passAd(i,()=>{});
+  assert.equal(c.opts.length,6);assert.ok(c.opts.every(o=>o&&o.noGems),'passAd must pass noGems');
+  for(const t of ['wood','silver','gold','epic'])for(let k=0;k<300;k++){const n=A.chestCash(t,{noGems:1}),b=A.chestCash(t);
+    assert.equal(n.gems,0);assert.ok(n.dust>0);assert.ok(n.gold>=Math.round(A.CHESTS[t].gold[0]*1.5));assert.equal(b.dust,0)}});
+
 T('마감 2일 전 + 안 받은 칸 있으면 알림',()=>{const c=env(S0+SL-3*DAY),A=c.API;A.passAdd(80,'quest');assert.equal(A.passWarn(),false);
   c.setNow(S0+SL-2*DAY+1000);assert.equal(A.passWarn(),true);A.passClaim(0,()=>{});A.passClaim(1,()=>{});assert.equal(A.passWarn(),false)});
 
@@ -88,4 +94,6 @@ const P2={name:'하루 3판 유저 (퀘스트 2개 자연 완료)',battlesDay:3,
 const P3={name:'하루 3판 유저 (퀘스트 안 받음)',battlesDay:3,winRate:.5,questsDay:0,arenaShare:.7,li:2};
 const P4={name:'퀘스트만 + 하루 6판',battlesDay:6,winRate:.5,questsDay:3,arenaShare:.6,li:2};
 for(const p of [P1,P4,P2,P3]){const s=season(p),b=base(p);console.log(`${p.name}\n  시즌 포인트 ${s.pts} → ${s.lv}/30칸${s.reach?' ('+s.reach+'일째 30칸)':''}\n  패스 보석: 직접 ${s.direct} + 상자 기대값 ${s.chestGems} = ${s.total}\n  지금 보석 수입(광고 제외) ≈ ${b} → 늘어나는 비율 ${(s.total/b*100).toFixed(1)}%`)}
-console.log(`\n참고: 광고 보석(하루 3회×5) 받는 앱 유저는 수입이 +210이라 비율이 더 낮아요. 광고 한 번 더(상자 6칸) 기대 보석 ${R.filter(a=>a.t==='chest').reduce((s,a)=>s+chestGem(a.v),0).toFixed(1)}`);
+const adGold=R.filter(a=>a.t==='chest').reduce((s,a)=>s+avg(CH[a.v].gold)*1.5,0),adDust=R.filter(a=>a.t==='chest').reduce((s,a)=>s+E.PASS_AD_DUST[a.v],0);
+console.log(`\n광고 한 번 더 6칸 전부: 보석 +0 (시즌 패스 보석 최대 32.5 유지), 골드 기대 +${Math.round(adGold)}, 룬 가루 +${adDust}`);
+console.log(`참고: 광고 보석(하루 3회×5) 받는 앱 유저는 수입이 +210이라 비율이 더 낮아요.`);

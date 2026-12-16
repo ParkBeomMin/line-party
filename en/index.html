@@ -2301,7 +2301,7 @@ function oddsHTML(){const RN=['Common','Rare','Epic','Legendary'];return `<div c
 <div class="rw" style="font-size:12.5px;line-height:1.6">Each card type in a chest rolls its rarity with the odds above, then picks evenly among unlocked heroes of that rarity. Gold Chests guarantee 1 Rare or better, Boss Chests 1 Epic or better, Epic Chests 2 Epic or better, and Legendary Chests 1 Legendary.<br><b style="color:#ffb84d">Legendary Pity</b> · If ${PITY_N} chests give no Legendary, chest ${PITY_N} is a guaranteed Legendary (${pityLeft()} left)</div>`}
 function winChestHTML(){return `<div class="wodds"><b>Arena Win Chest</b>${WIN_CHEST.map(([t,p])=>`<span class="r${CHEST_RANK[t]}">${CHESTS[t].n} ${p}%</span>`).join('')}</div>`}
 function showOdds(){const m=modal(`<div class="ribbon">Chest Odds</div>${winChestHTML()}${oddsHTML()}<div class="btns"><button class="btn" id="odOk">OK</button></div>`);m.querySelector('#odOk').onclick=()=>m.remove()}
-function rollChest(t){
+function rollChest(t,opt){
   const C=CHESTS[t];const pool=[];unlockedBases().forEach(b=>versionsOf(b).forEach(id=>pool.push(id)));
   let n=Math.round(C.cards*(ev('cards')?1.5:1));
   const TW=tierWeights(t);
@@ -2315,11 +2315,11 @@ function rollChest(t){
   let pityHit=false;if(Object.keys(got).concat(parts).some(id=>tierOf(id)===3)){pityHit=!!forceLeg;save.pity=0}
   const PW=[1,.55,.3,.15];const pw=parts.map(id=>PW[tierOf(id)]);const ptot=pw.reduce((a,b)=>a+b,0);
   parts.forEach((id,i)=>add(id,Math.max(1,Math.round(n*pw[i]/ptot))));
-  const gold=rr(C.gold[0],C.gold[1]),gems=rr(C.gems[0],C.gems[1]);
+  const {gold,gems,dust}=chestCash(t,opt);
   const found=[];
   Object.entries(got).forEach(([id,c])=>{if(!save.owned[id]){save.owned[id]={lv:1,cards:0};found.push(id)}save.owned[id].cards+=c});
-  save.gold+=gold;save.gems+=gems;persist();qp('chest');
-  return {got,gold,gems,found,pityHit};
+  save.gold+=gold;save.gems+=gems;if(dust)addDust(dust);persist();qp('chest');
+  return {got,gold,gems,dust,found,pityHit};
 }
 function lvNeed(id){const o=save.owned[id];return Math.ceil(LV_CARDS[o.lv]*TIER_CARD_M[tierOf(id)]*(1+RB_COST_M*(o.rb|0)))}
 function lvGold(id){const o=save.owned[id];return Math.round(LV_GOLD[o.lv]*TIER_GOLD_M[tierOf(id)]*(1+RB_COST_M*(o.rb|0))/5)*5}
@@ -2842,8 +2842,12 @@ function passClaim(i,after){const P=passState();if(i>=passLv()||P.got.includes(i
   else if(a.t==='gems'){save.gems+=a.v;persist();sfx('coin');toast('Gems +'+a.v);after()}
   else if(a.t==='dust'){addDust(a.v);persist();sfx('coin');toast('Rune Dust +'+a.v);after()}
   else openChestModal(a.v,after)}
+// ad re-roll chest: no gems (season gem cap 40), gold x1.5 + rune dust instead
+const PASS_AD_DUST={wood:10,silver:20,gold:35,epic:45};
+function chestCash(t,opt){const C=CHESTS[t];let gold=rr(C.gold[0],C.gold[1]),gems=rr(C.gems[0],C.gems[1]),dust=0;
+  if(opt&&opt.noGems){gems=0;gold=Math.round(gold*1.5);dust=PASS_AD_DUST[t]||0}return {gold,gems,dust}}
 function passAd(i,after){if(!passCanAd(i))return;const a=PASS_REW[i];
-  showRewardAd('pass',CHESTS[a.v].n+' once more',()=>{const P=passState();if(P.ad.includes(i))return;P.ad.push(i);persist();track('pass_ad',{slot:i+1});openChestModal(a.v,after)})}
+  showRewardAd('pass',CHESTS[a.v].n+' once more (extra gold & rune dust instead of gems)',()=>{const P=passState();if(P.ad.includes(i))return;P.ad.push(i);persist();track('pass_ad',{slot:i+1});openChestModal(a.v,after,{noGems:1})})}
 function showPass(onDone){
   const P=passState(),lv=passLv(),inLv=P.pts>=PASS_N*PASS_STEP?PASS_STEP:P.pts%PASS_STEP;
   document.querySelectorAll('.attfs').forEach(x=>x.remove());
@@ -2852,10 +2856,10 @@ function showPass(onDone){
   const pts=PASS_REW.map((a,i)=>pos(i));const pth=n=>pts.slice(0,n).map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
   const first=PASS_REW.findIndex((a,i)=>i<lv&&!P.got.includes(i));const myC=FAC[WL().fac].c;
   const nodes=PASS_REW.map((a,i)=>{const p=pos(i),got=P.got.includes(i),can=i<lv&&!got,sp=a.t==='chest';
-    return `<div class="nd ${sp?'sp':''} ${got?'done':''} ${can?'can':''} ${i>=lv?'lock':''}" style="left:${p.x}%;top:${p.y}%;${sp?'--sc:'+(a.v==='epic'?'#c77dff':a.v==='gold'?'#ffc547':a.v==='silver'?'#b8c4d6':'#c48a4a'):''}" ${can?`data-pc="${i}"`:''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${passLabel(a)}</div><div class="ndd">${i+1} step</div>${i===first?'<div class="ndget">Tap to claim</div>':''}${got?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}${passCanAd(i)?`<button class="ndad" data-pa="${i}">${adW('Ad: once more','Once more free')}</button>`:''}</div>`}).join('');
+    return `<div class="nd ${sp?'sp':''} ${got?'done':''} ${can?'can':''} ${i>=lv?'lock':''}" style="left:${p.x}%;top:${p.y}%;${sp?'--sc:'+(a.v==='epic'?'#c77dff':a.v==='gold'?'#ffc547':a.v==='silver'?'#b8c4d6':'#c48a4a'):''}" ${can?`data-pc="${i}"`:''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${passLabel(a)}</div><div class="ndd">${i+1}</div>${i===first?'<div class="ndget">Tap to claim</div>':''}${got?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}${passCanAd(i)?`<button class="ndad" data-pa="${i}">${adW('Ad: once more','Once more free')}</button>`:''}</div>`}).join('');
   const left=seasonLeft(),warn=passWarn();
   m.innerHTML=`<div class="attbg SP"></div><button class="back attbk" data-close>← Lobby</button><div class="atttop B"><div class="attsub">Battle win ${PASS_WIN} · Loss ${PASS_LOSE} · Quest done ${PASS_QUEST} pts (battles up to ${PASS_DAYCAP}/day)</div><div class="atttl">Season Road</div>
-   <div class="spinfo"><span><b>${lv}</b> / ${PASS_N} step</span><span>${lv<PASS_N?`Next step <b>${inLv}</b> / ${PASS_STEP}`:'All steps open!'}</span><div class="spbar"><i style="width:${inLv/PASS_STEP*100}%"></i></div><span>Today’s battles <b>${P.dayPts}</b> / ${PASS_DAYCAP}</span></div></div>
+   <div class="spinfo"><span>Steps <b>${lv}</b> / ${PASS_N}</span><span>${lv<PASS_N?`Next step <b>${inLv}</b> / ${PASS_STEP}`:'All steps open!'}</span><div class="spbar"><i style="width:${inLv/PASS_STEP*100}%"></i></div><span>Today’s battles <b>${P.dayPts}</b> / ${PASS_DAYCAP}</span></div></div>
    ${first>=0?'<button class="attcd attgo" id="spGo2">Claim</button>':`<div class="attcd ${warn?'spwarn':''}">Season ${P.sn} · <b>${fmtDH(left)}</b> left</div>`}
    <div class="trail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pth(30)}" class="road"/><path d="${pth(30)}" class="roadc"/>${lv>1?`<path d="${pth(lv)}" class="roadd"/>`:''}</svg>${nodes}</div>`;
   app.appendChild(m);
@@ -3516,8 +3520,8 @@ async function doFx(fx,quick,noRender){
 }
 
 /* ===================== v1.0 연출 ===================== */
-function openChestModal(t,onDone){
-  const res=rollChest(t);track('chest_open',{type:t});
+function openChestModal(t,onDone,opt){
+  const res=rollChest(t,opt);track('chest_open',{type:t});
   const items=Object.entries(res.got).sort((a,b)=>tierOf(a[0])-tierOf(b[0])||a[1]-b[1]);
   const m=document.createElement('div');m.className='modal copen';
   m.innerHTML=`<div class="rays"></div><div class="cstage"><div class="cbig shake2">${chestSVG(t)}</div><div class="ctip">Tap to open</div></div>`;
@@ -3535,7 +3539,7 @@ function openChestModal(t,onDone){
     }else{
       done=true;
       stage.innerHTML=`<div class="ribbon">Rewards</div><div class="gotgrid">${Object.entries(res.got).sort((a,b)=>tierOf(b[0])-tierOf(a[0])).map(([id,c],i)=>`<div class="got" style="animation-delay:${i*.08}s"><div class="art t${tierOf(id)}">${portrait(id)}</div><div class="x">x${c}</div>${res.found.includes(id)?'<div class="newb">NEW</div>':''}<div class="n" style="color:${RAR[tierOf(id)].c}">${V(id).name}</div></div>`).join('')}</div>
-      <div class="rw2">${ico('coin','mi')} <b>${res.gold}</b> Gold${res.gems?` &nbsp; ${ico('gem','mi')} <b>${res.gems}</b> Gems`:''}</div><div class="pityl">${res.pityHit?'<b style="color:#ffb84d">Legendary Pity!</b> · ':''}Chests until Legendary: ${pityLeft()} · <a href="#" data-odds>View odds</a></div><button class="btn" data-done>OK</button>`;
+      <div class="rw2">${ico('coin','mi')} <b>${res.gold}</b> Gold${res.gems?` &nbsp; ${ico('gem','mi')} <b>${res.gems}</b> Gems`:''}${res.dust?` &nbsp; ${ico('dust','mi')} <b>${res.dust}</b> Rune Dust`:''}</div><div class="pityl">${res.pityHit?'<b style="color:#ffb84d">Legendary Pity!</b> · ':''}Chests until Legendary: ${pityLeft()} · <a href="#" data-odds>View odds</a></div><button class="btn" data-done>OK</button>`;
       {const oa=stage.querySelector('[data-odds]');if(oa)oa.onclick=e=>{e.preventDefault();e.stopPropagation();showOdds()}}
       stage.querySelector('[data-done]').onclick=e=>{e.stopPropagation();sfx('tick');m.remove();onDone&&onDone()};
     }

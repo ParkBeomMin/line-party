@@ -2301,7 +2301,7 @@ function oddsHTML(){const RN=['ノーマル','レア','エピック','レジェ�
 <div class="rw" style="font-size:12.5px;line-height:1.6">宝箱に入るカードの種類ごとに上の確率で等級を決め、その等級の解放済みヒーローから均等に選びます。金の宝箱はレア以上1種、ボスの宝箱はエピック以上1種、エピック宝箱はエピック以上2種、レジェンド宝箱はレジェンド1種が確定です。<br><b style="color:#ffb84d">レジェンド天井</b> · 宝箱 ${PITY_N}個以内にレジェンドが出なければ ${PITY_N}番目の宝箱でレジェンド1種確定 (あと${pityLeft()}個)</div>`}
 function winChestHTML(){return `<div class="wodds"><b>アリーナ勝利宝箱</b>${WIN_CHEST.map(([t,p])=>`<span class="r${CHEST_RANK[t]}">${CHESTS[t].n} ${p}%</span>`).join('')}</div>`}
 function showOdds(){const m=modal(`<div class="ribbon">宝箱の確率</div>${winChestHTML()}${oddsHTML()}<div class="btns"><button class="btn" id="odOk">OK</button></div>`);m.querySelector('#odOk').onclick=()=>m.remove()}
-function rollChest(t){
+function rollChest(t,opt){
   const C=CHESTS[t];const pool=[];unlockedBases().forEach(b=>versionsOf(b).forEach(id=>pool.push(id)));
   let n=Math.round(C.cards*(ev('cards')?1.5:1));
   const TW=tierWeights(t);
@@ -2315,11 +2315,11 @@ function rollChest(t){
   let pityHit=false;if(Object.keys(got).concat(parts).some(id=>tierOf(id)===3)){pityHit=!!forceLeg;save.pity=0}
   const PW=[1,.55,.3,.15];const pw=parts.map(id=>PW[tierOf(id)]);const ptot=pw.reduce((a,b)=>a+b,0);
   parts.forEach((id,i)=>add(id,Math.max(1,Math.round(n*pw[i]/ptot))));
-  const gold=rr(C.gold[0],C.gold[1]),gems=rr(C.gems[0],C.gems[1]);
+  const {gold,gems,dust}=chestCash(t,opt);
   const found=[];
   Object.entries(got).forEach(([id,c])=>{if(!save.owned[id]){save.owned[id]={lv:1,cards:0};found.push(id)}save.owned[id].cards+=c});
-  save.gold+=gold;save.gems+=gems;persist();qp('chest');
-  return {got,gold,gems,found,pityHit};
+  save.gold+=gold;save.gems+=gems;if(dust)addDust(dust);persist();qp('chest');
+  return {got,gold,gems,dust,found,pityHit};
 }
 function lvNeed(id){const o=save.owned[id];return Math.ceil(LV_CARDS[o.lv]*TIER_CARD_M[tierOf(id)]*(1+RB_COST_M*(o.rb|0)))}
 function lvGold(id){const o=save.owned[id];return Math.round(LV_GOLD[o.lv]*TIER_GOLD_M[tierOf(id)]*(1+RB_COST_M*(o.rb|0))/5)*5}
@@ -2842,8 +2842,12 @@ function passClaim(i,after){const P=passState();if(i>=passLv()||P.got.includes(i
   else if(a.t==='gems'){save.gems+=a.v;persist();sfx('coin');toast('ジェム +'+a.v);after()}
   else if(a.t==='dust'){addDust(a.v);persist();sfx('coin');toast('ルーンの粉 +'+a.v);after()}
   else openChestModal(a.v,after)}
+// ad re-roll chest: no gems (season gem cap 40), gold x1.5 + rune dust instead
+const PASS_AD_DUST={wood:10,silver:20,gold:35,epic:45};
+function chestCash(t,opt){const C=CHESTS[t];let gold=rr(C.gold[0],C.gold[1]),gems=rr(C.gems[0],C.gems[1]),dust=0;
+  if(opt&&opt.noGems){gems=0;gold=Math.round(gold*1.5);dust=PASS_AD_DUST[t]||0}return {gold,gems,dust}}
 function passAd(i,after){if(!passCanAd(i))return;const a=PASS_REW[i];
-  showRewardAd('pass',CHESTS[a.v].n+'をもう一度どうぞ',()=>{const P=passState();if(P.ad.includes(i))return;P.ad.push(i);persist();track('pass_ad',{slot:i+1});openChestModal(a.v,after)})}
+  showRewardAd('pass',CHESTS[a.v].n+'をもう一度 (ジェムの代わりにゴールド・ルーンの粉多め)',()=>{const P=passState();if(P.ad.includes(i))return;P.ad.push(i);persist();track('pass_ad',{slot:i+1});openChestModal(a.v,after,{noGems:1})})}
 function showPass(onDone){
   const P=passState(),lv=passLv(),inLv=P.pts>=PASS_N*PASS_STEP?PASS_STEP:P.pts%PASS_STEP;
   document.querySelectorAll('.attfs').forEach(x=>x.remove());
@@ -2855,7 +2859,7 @@ function showPass(onDone){
     return `<div class="nd ${sp?'sp':''} ${got?'done':''} ${can?'can':''} ${i>=lv?'lock':''}" style="left:${p.x}%;top:${p.y}%;${sp?'--sc:'+(a.v==='epic'?'#c77dff':a.v==='gold'?'#ffc547':a.v==='silver'?'#b8c4d6':'#c48a4a'):''}" ${can?`data-pc="${i}"`:''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${passLabel(a)}</div><div class="ndd">${i+1}マス</div>${i===first?'<div class="ndget">タップで受け取る</div>':''}${got?`<div class="flag" style="--fc:${myC}"><i></i></div>`:''}${passCanAd(i)?`<button class="ndad" data-pa="${i}">${adW('広告でもう一度','無料でもう一度')}</button>`:''}</div>`}).join('');
   const left=seasonLeft(),warn=passWarn();
   m.innerHTML=`<div class="attbg SP"></div><button class="back attbk" data-close>← ロビー</button><div class="atttop B"><div class="attsub">バトル勝利 ${PASS_WIN} · 敗北 ${PASS_LOSE} · クエスト達成 ${PASS_QUEST} pt (バトルは1日 ${PASS_DAYCAP}まで)</div><div class="atttl">シーズンロード</div>
-   <div class="spinfo"><span><b>${lv}</b> / ${PASS_N}マス</span><span>${lv<PASS_N?`次のマス <b>${inLv}</b> / ${PASS_STEP}`:'全マス解放!'}</span><div class="spbar"><i style="width:${inLv/PASS_STEP*100}%"></i></div><span>今日のバトル <b>${P.dayPts}</b> / ${PASS_DAYCAP}</span></div></div>
+   <div class="spinfo"><span>解放マス <b>${lv}</b> / ${PASS_N}</span><span>${lv<PASS_N?`次のマス <b>${inLv}</b> / ${PASS_STEP}`:'全マス解放!'}</span><div class="spbar"><i style="width:${inLv/PASS_STEP*100}%"></i></div><span>今日のバトル <b>${P.dayPts}</b> / ${PASS_DAYCAP}</span></div></div>
    ${first>=0?'<button class="attcd attgo" id="spGo2">報酬を受け取る</button>':`<div class="attcd ${warn?'spwarn':''}">シーズン ${P.sn} · <b>${fmtDH(left)}</b> 残り</div>`}
    <div class="trail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pth(30)}" class="road"/><path d="${pth(30)}" class="roadc"/>${lv>1?`<path d="${pth(lv)}" class="roadd"/>`:''}</svg>${nodes}</div>`;
   app.appendChild(m);
@@ -3516,8 +3520,8 @@ async function doFx(fx,quick,noRender){
 }
 
 /* ===================== v1.0 연출 ===================== */
-function openChestModal(t,onDone){
-  const res=rollChest(t);track('chest_open',{type:t});
+function openChestModal(t,onDone,opt){
+  const res=rollChest(t,opt);track('chest_open',{type:t});
   const items=Object.entries(res.got).sort((a,b)=>tierOf(a[0])-tierOf(b[0])||a[1]-b[1]);
   const m=document.createElement('div');m.className='modal copen';
   m.innerHTML=`<div class="rays"></div><div class="cstage"><div class="cbig shake2">${chestSVG(t)}</div><div class="ctip">タップで開く</div></div>`;
@@ -3535,7 +3539,7 @@ function openChestModal(t,onDone){
     }else{
       done=true;
       stage.innerHTML=`<div class="ribbon">獲得報酬</div><div class="gotgrid">${Object.entries(res.got).sort((a,b)=>tierOf(b[0])-tierOf(a[0])).map(([id,c],i)=>`<div class="got" style="animation-delay:${i*.08}s"><div class="art t${tierOf(id)}">${portrait(id)}</div><div class="x">x${c}</div>${res.found.includes(id)?'<div class="newb">NEW</div>':''}<div class="n" style="color:${RAR[tierOf(id)].c}">${V(id).name}</div></div>`).join('')}</div>
-      <div class="rw2">${ico('coin','mi')} <b>${res.gold}</b> ゴールド${res.gems?` &nbsp; ${ico('gem','mi')} <b>${res.gems}</b> ジェム`:''}</div><div class="pityl">${res.pityHit?'<b style="color:#ffb84d">レジェンド天井発動！</b> · ':''}レジェンド確定まで宝箱 ${pityLeft()}個 · <a href="#" data-odds>確率を見る</a></div><button class="btn" data-done>OK</button>`;
+      <div class="rw2">${ico('coin','mi')} <b>${res.gold}</b> ゴールド${res.gems?` &nbsp; ${ico('gem','mi')} <b>${res.gems}</b> ジェム`:''}${res.dust?` &nbsp; ${ico('dust','mi')} <b>${res.dust}</b> ルーンの粉`:''}</div><div class="pityl">${res.pityHit?'<b style="color:#ffb84d">レジェンド天井発動！</b> · ':''}レジェンド確定まで宝箱 ${pityLeft()}個 · <a href="#" data-odds>確率を見る</a></div><button class="btn" data-done>OK</button>`;
       {const oa=stage.querySelector('[data-odds]');if(oa)oa.onclick=e=>{e.preventDefault();e.stopPropagation();showOdds()}}
       stage.querySelector('[data-done]').onclick=e=>{e.stopPropagation();sfx('tick');m.remove();onDone&&onDone()};
     }
