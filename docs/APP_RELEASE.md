@@ -14,13 +14,8 @@
 ```
 cd app
 npm ci
-rm -rf www && rsync -a --exclude .git --exclude app --exclude docs --exclude tools --exclude store \
-  --exclude AGENTS.md --exclude CLAUDE.md --exclude README.md --exclude .gitignore --exclude .nojekyll \
-  --exclude node_modules --exclude build ../ www/     # 루트의 웹 파일만 복사
-npx cap sync android
-cd android
-./gradlew bundleRelease              # Play용 AAB (실제 광고)
-./gradlew assembleRelease            # 직접 설치용 APK
+bash tools/build.sh release          # www 복사(tar) → npx cap sync android → bundleRelease → dist/hero-lanes-release.aab
+# 직접 설치용 APK: bash tools/build.sh debug
 ```
 - 서명: 이 레포의 `build.gradle`은 `app/keys/keystore.properties`를 읽고, 없으면 서명 없이 빌드한다. 키는 Doppler `hero-lanes/prd`에 있다: `doppler run -p hero-lanes -c prd -- bash app/tools/secrets-pull.sh` (docs/SECRETS.md). 빌드 후 `bash app/tools/secrets-clean.sh`.
 - `google-services.json`은 레포에 없다. 위 secrets-pull.sh가 Doppler `GOOGLE_SERVICES_JSON`에서 `app/android/app/`에 만든다. Firebase line-party-9a4ca 콘솔에서도 받을 수 있다.
