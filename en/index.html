@@ -1556,16 +1556,40 @@ html[lang=en] .hc2aw{font-size:8.5px;padding:1px 3px}html[lang=en] .hc2dk{font-s
 .lchip.spwarnc{border-color:#ff8ab0}
 /* v3.42 크리스마스 */
 .xsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.xsnow i{position:absolute;left:0;right:0;top:-540px;height:1080px;background-image:radial-gradient(3.5px 3.5px at 20px 30px,#fff,#fff0),radial-gradient(2.8px 2.8px at 140px 90px,#ffffffdd,#fff0),radial-gradient(4px 4px at 230px 170px,#fff,#fff0),radial-gradient(2.6px 2.6px at 80px 220px,#ffffffcc,#fff0),radial-gradient(3.4px 3.4px at 300px 260px,#fff,#fff0);background-size:320px 270px;opacity:.9;will-change:transform;animation:xsn 18s linear infinite}
+.xsnow i{position:absolute;left:0;right:0;top:-540px;height:1080px;background-image:radial-gradient(5px 5px at 20px 30px,#fff,#fff0),radial-gradient(3.6px 3.6px at 140px 90px,#ffffffee,#fff0),radial-gradient(6px 6px at 230px 170px,#fff,#fff0),radial-gradient(3.4px 3.4px at 80px 220px,#ffffffdd,#fff0),radial-gradient(4.6px 4.6px at 300px 260px,#fff,#fff0);background-size:320px 270px;opacity:.9;will-change:transform;animation:xsn 18s linear infinite}
 .xsnow i+i{background-size:220px 180px;opacity:.45;animation-duration:26s;left:-60px}
 @keyframes xsn{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,540px,0)}}
 @media (prefers-reduced-motion:reduce){.xsnow i{animation:none}}
+/* v3.43 크리스마스 꾸미기 (XMAS 기간에만 .xmas / .xmB 안에서만 보임) */
+.lobby2.xmas{background-image:url(../assets/bg_lobby_xmas.webp?v=1)}
+.xlights{position:absolute;left:0;right:0;top:0;height:34px;pointer-events:none;z-index:2;overflow:hidden}
+.xlights i,.xlights::after{position:absolute;left:0;right:0;top:4px;height:26px}
+.xlights i{background-image:radial-gradient(7px 9px at 18px 12px,#ff4d5e,#ff4d5e00 92%),radial-gradient(7px 9px at 54px 15px,#ffd54a,#ffd54a00 92%),radial-gradient(7px 9px at 90px 12px,#4dd27a,#4dd27a00 92%),radial-gradient(7px 9px at 126px 15px,#5ab4ff,#5ab4ff00 92%);background-size:144px 26px;filter:drop-shadow(0 0 5px #fffa);animation:xlt 1.6s steps(2,jump-none) infinite alternate}
+.xlights::after{content:"";background-image:repeating-linear-gradient(90deg,#0000 0 16px,#173117 16px 20px,#0000 20px 36px);height:5px;top:1px;opacity:.9}
+@keyframes xlt{from{opacity:1}to{opacity:.55}}
+.lobby2.xmas .xlights{top:0;z-index:0}
+.xhat{position:absolute;left:31%;top:-15%;width:38%;aspect-ratio:256/211;background:url(../assets/xmas_hat.webp?v=1) center/contain no-repeat;transform:rotate(-12deg);filter:drop-shadow(0 3px 3px #0007);pointer-events:none;z-index:2}
+.lobby2.xmas .fightb::before{content:"";position:absolute;left:6px;right:6px;top:-9px;height:16px;border-radius:12px 12px 6px 6px;background:radial-gradient(14px 10px at 20% 100%,#fff 60%,#fff0 62%),radial-gradient(18px 12px at 55% 100%,#fff 60%,#fff0 62%),radial-gradient(12px 9px at 85% 100%,#fff 60%,#fff0 62%),linear-gradient(#fff,#e6f0ff);box-shadow:0 2px 3px #3a5a8a66,inset 0 -2px 0 #cfe0f5;z-index:1}
+.xmB .xmtrail svg{filter:drop-shadow(0 0 1.5px #5a0a14) drop-shadow(0 3px 2px #0006)}
+.xmB .road{stroke:#fff;stroke-width:28px}
+.xmB .roadc{stroke:#e63946;stroke-width:28px;stroke-dasharray:11 13;stroke-linecap:butt}
+.xmB .roadd{stroke:#ffe27a;stroke-width:6px;opacity:.95}
+.xmB .ndb,.xmB .nd.sp .ndb{position:relative;width:62px;height:58px;border-radius:10px;transform:none;background:linear-gradient(90deg,#0000 41%,#ffd667 41% 59%,#0000 59%),linear-gradient(#0000 41%,#ffd667 41% 59%,#0000 59%),linear-gradient(#ff5a5f,#b5172b);border:3px solid #fff3c4;box-shadow:0 4px 0 #5a0a14,0 0 0 2px #0006}
+.xmB .nd.sp .ndb{width:74px;height:68px;background:linear-gradient(90deg,#0000 41%,var(--sc) 41% 59%,#0000 59%),linear-gradient(#0000 41%,var(--sc) 41% 59%,#0000 59%),linear-gradient(#3fbf66,#14632f);box-shadow:0 4px 0 #0a3a18,0 0 18px var(--sc)}
+.xmB .nd.sp .ndb>*{transform:none}
+.xmB .ndb::before{content:"";position:absolute;left:50%;top:-13px;width:34px;height:16px;margin-left:-17px;background:radial-gradient(9px 7px at 26% 55%,#ffd667 70%,#ffd66700 74%),radial-gradient(9px 7px at 74% 55%,#ffd667 70%,#ffd66700 74%),radial-gradient(4px 4px at 50% 62%,#e8a800 90%,#0000 95%);filter:drop-shadow(0 1px 0 #7a5200)}
+.xmB .nd.sp .ndb::before{background:radial-gradient(9px 7px at 26% 55%,var(--sc) 70%,#0000 74%),radial-gradient(9px 7px at 74% 55%,var(--sc) 70%,#0000 74%),radial-gradient(4px 4px at 50% 62%,#fff 90%,#0000 95%)}
+.xmB .ndb .ic,.xmB .ndb img.ico,.xmB .ndb svg{filter:drop-shadow(0 2px 2px #000a)}
+.xmB .nd.today .ndb{border-color:#ffe27a;box-shadow:0 0 0 4px #ffe27a,0 0 24px #ffd667}
+.xmB .xlights{top:0}
+@media (prefers-reduced-motion:reduce){.xlights i{animation:none}}
+
 .xgift{position:absolute;left:104px;top:116px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
 .xgift .xgb{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#ff6a6a,#a3122a);border:2.5px solid #ffe9a8;box-shadow:0 0 14px #ff5a6a99,0 3px 0 #4a0010;animation:bob 2.4s ease-in-out infinite}
 .xgift .xgb .ic,.xgift .xgb img.ico{width:32px;height:32px}
 .xgift .xgt{font-size:12px;font-weight:900;color:#fff;background:#0b4a2acc;border:1.5px solid #7dff9a88;border-radius:9px;padding:0 8px;text-shadow:0 1px 0 #000}
 .xgift .dot{position:absolute;top:-4px;right:-4px}
-.attbg.XM{background:linear-gradient(#0a1a3ccc,#14203fb0 55%,#2a0d18cc),url(../assets/bg_map.webp?v=10) center/cover;filter:saturate(.6)}
+.attbg.XM{background:linear-gradient(#06102a88,#0a1a3c22 35%,#0a1a3c33 70%,#1a0a1888),url(../assets/bg_map_xmas.webp?v=1) center/cover}
 .xmB .xsnow{z-index:0}
 .xmB .xmtrail{top:110px;bottom:20px}
 .xmB .nd.lock .ndb{filter:grayscale(.5) brightness(.75)}
@@ -1588,7 +1612,7 @@ const LANG='en';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.42 beta';
+const VERSION='v3.43 beta';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -1835,7 +1859,8 @@ const SFX2={
   evolve:t=>{[392,494,587,784,988].forEach((f,i)=>tone(f,t+i*.07,.3,'triangle',.07))},
   levelup:t=>{[523,784,1047].forEach((f,i)=>tone(f,t+i*.1,.4,'square',.05))},
   whoosh:t=>{nz(t,.35,.25,'bandpass',600,3000,1.5)},
-  rage:t=>{tone(140,t,.25,'sawtooth',.1,220);nz(t,.2,.15,'lowpass',700,300)}
+  rage:t=>{tone(140,t,.25,'sawtooth',.1,220);nz(t,.2,.15,'lowpass',700,300)},
+  bell:t=>{[[1319,0],[1568,.11],[2093,.22],[1568,.36],[2093,.44]].forEach(([f,d])=>{tone(f,t+d,.7,'sine',.07);tone(f*2.76,t+d,.3,'sine',.018);tone(f*5.4,t+d,.12,'sine',.008)});nz(t,.12,.04,'highpass',7000,9000);nz(t+.22,.12,.04,'highpass',7000,9000)}
 };
 function sfx2(name){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+.01;SFX2[name](t)}catch(e){}}
 function sfx(type){
@@ -2460,7 +2485,7 @@ function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syn
   const prog=N?(save.trophies-L.t)/(N.t-L.t):1;
   const E=todayEvent();
   const lead=save.deck[0],side1=save.deck[1],side2=save.deck[2];
-  app.innerHTML=`<div class="screen lobby2 lobby4">
+  app.innerHTML=`<div class="screen lobby2 lobby4${xmasOn()?' xmas':''}">
     <div class="ltop">
       <div class="prof" id="bProf"><div class="ava">${wlArt(save.warlord in WARLORDS?save.warlord:'asten')}</div><div class="pinfo"><div class="pname">${WL().n} ${betaChip()||'<small style="opacity:.7">Change Commander ›</small>'}</div>
         <div class="lg">${lgImg(li,"lgi")}<div class="lbar2"><div class="lbn">${L.n} League ${ico('trophy','mi')}${save.trophies}</div><div class="bar"><i style="width:${prog*100}%"></i></div></div></div></div></div>
@@ -2479,12 +2504,12 @@ function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syn
       <button class="lchip${passWarn()?' spwarnc':''}" id="bSPass">${ico('crate')}<span>${passWarn()?'Rewards waiting':'Season Road '+passLv()+'/'+PASS_N}</span>${passLeft()>0?`<i class="dot${passWarn()?' pink':''}"></i>`:''}</button>
       <button class="lchip" id="bSeason">${ico('trophy')}<span>Season ${seasonNo()} · ${fmtDH(seasonLeft())}</span></button>
     </div>
-    ${xmasOn()?`<button class="xgift" id="bXmas"><span class="xgb">${ico('gift')}</span><span class="xgt">Gifts</span>${xmasReady()?'<i class="dot pink"></i>':''}</button>`:''}${xmasSnow()}
+    ${xmasOn()?`<button class="xgift" id="bXmas"><span class="xgb">${ico('gift')}</span><span class="xgt">Gifts</span>${xmasReady()?'<i class="dot pink"></i>':''}</button>`:''}${xmasSnow()}${xmasLights()}
     <div class="dio">
       <div class="dioground"></div><div class="diotitle">Hero Lanes</div>
       ${side1?`<div class="hero2 s1"><img src="../assets/${lobbyArt(side1)}.webp?v=${ASSET_V}"></div>`:''}
       ${side2?`<div class="hero2 s2"><img src="../assets/${lobbyArt(side2)}.webp?v=${ASSET_V}"></div>`:''}
-      ${lead?`<div class="hero2 lead t${tierOf(lead)}"><img src="../assets/${lobbyArt(lead)}.webp?v=${ASSET_V}"><div class="hplate" style="--tc:${RAR[tierOf(lead)].c}">${facIcon(V(lead).fac,'ci')}${V(lead).name}<small>Lv${save.owned[lead]?save.owned[lead].lv:1}</small></div></div>`:''}
+      ${lead?`<div class="hero2 lead t${tierOf(lead)}"><img src="../assets/${lobbyArt(lead)}.webp?v=${ASSET_V}">${xmasOn()?'<i class="xhat" aria-hidden="true"></i>':''}<div class="hplate" style="--tc:${RAR[tierOf(lead)].c}">${facIcon(V(lead).fac,'ci')}${V(lead).name}<small>Lv${save.owned[lead]?save.owned[lead].lv:1}</small></div></div>`:''}
     </div>
     <aside class="lcol">
       <button class="fightb" id="bFight">${ico('battle','fi')}<span>Battle</span><small>${L.n} League Arena</small></button>
@@ -2906,11 +2931,12 @@ function xmasCanAd(){if(!xmasOn()||!inNativeApp())return false;const X=xmasState
 function xmasLabel(a){return a.t==='chest'?CHESTS[a.v].n:a.t==='gold'?'Gold '+a.v:a.t==='gems'?'Gems '+a.v:'Rune Dust '+a.v}
 function xmasGive(a){if(a.t==='gold'){save.gold+=a.v;toast('Gold +'+a.v)}else if(a.t==='gems'){save.gems+=a.v;toast('Gems +'+a.v)}else{addDust(a.v);toast('Rune Dust +'+a.v)}persist();sfx('coin')}
 function xmasClaim(after){if(!xmasReady())return after();const X=xmasState(),i=X.n,a=XMAS_REW[i];
-  X.n=i+1;X.last=dayKey();persist();track('xmas_claim',{slot:i+1,t:a.t});
+  X.n=i+1;X.last=dayKey();persist();track('xmas_claim',{slot:i+1,t:a.t});sfx('bell');
   if(a.t==='chest')openChestModal(a.v,after);else{xmasGive(a);after()}}
 function xmasAd(after){if(!xmasCanAd())return;const X=xmasState(),a=XMAS_REW[X.n-1];
   showRewardAd('xmas','Get today’s gift again: '+xmasLabel(a),()=>{if(!xmasCanAd())return;X.ad=dayKey();persist();track('xmas_ad',{slot:X.n,t:a.t});xmasGive(a);after()})}
 function xmasSnow(){return xmasOn()?'<div class="xsnow" aria-hidden="true"><i></i><i></i></div>':''}
+function xmasLights(){if(xmasOn()&&!window.__xmPre){window.__xmPre=new Image();window.__xmPre.src='../assets/bg_map_xmas.webp?v=1'}return xmasOn()?'<div class="xlights" aria-hidden="true"><i></i></div>':''}
 function showXmas(onDone){
   const X=xmasState(),ready=xmasReady(),cur=X.n,canAd=xmasCanAd();
   document.querySelectorAll('.attfs').forEach(x=>x.remove());
@@ -2920,7 +2946,7 @@ function showXmas(onDone){
   const nodes=XMAS_REW.map((a,i)=>{const p=pos(i),done=i<cur,today=ready&&i===cur,sp=a.t==='chest',ad=canAd&&i===cur-1;
     return `<div class="nd ${sp?'sp':''} ${done?'done':''} ${today?'today':''} ${!done&&!today?'lock':''}" style="left:${p.x}%;top:${p.y}%;${sp?'--sc:'+(a.v==='epic'?'#c77dff':a.v==='gold'?'#ffc547':'#b8c4d6'):''}" ${today?'id="xmGo"':''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${xmasLabel(a)}</div><div class="ndd">${today?'Today':'Gift '+(i+1)}</div>${today?'<div class="ndget">Tap to claim</div>':''}${done?'<div class="xmok">✓</div>':''}${ad?`<button class="ndad" id="xmAd">${adW('Ad: 2x','Free 2x')}</button>`:''}</div>`}).join('');
   const all=cur>=XMAS_REW.length;
-  m.innerHTML=`<div class="attbg XM"></div>${xmasSnow()}<button class="back attbk" data-close>← Lobby</button><div class="atttop B"><div class="attsub">1 gift each day you log in, until Dec 31</div><div class="atttl">Christmas Gifts</div><div class="xmrush${xmasRush()?' on':''}">Dec 24–25 Santa Rush: 2x battle gold, half chest unlock time</div></div>${ready?'<button class="attcd attgo" id="xmGo2">Claim today’s gift</button>':`<div class="attcd">${all?'All gifts claimed':'Next gift in <b id="xmCd"></b>'}</div>`}
+  m.innerHTML=`<div class="attbg XM"></div>${xmasSnow()}${xmasLights()}<button class="back attbk" data-close>← Lobby</button><div class="atttop B"><div class="attsub">1 gift each day you log in, until Dec 31</div><div class="atttl">Christmas Gifts</div><div class="xmrush${xmasRush()?' on':''}">Dec 24–25 Santa Rush: 2x battle gold, half chest unlock time</div></div>${ready?'<button class="attcd attgo" id="xmGo2">Claim today’s gift</button>':`<div class="attcd">${all?'All gifts claimed':'Next gift in <b id="xmCd"></b>'}</div>`}
    <div class="trail xmtrail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pth(7)}" class="road"/><path d="${pth(7)}" class="roadc"/>${cur+(ready?1:0)>1?`<path d="${pth(cur+(ready?1:0))}" class="roadd"/>`:''}</svg>${nodes}</div>`;
   app.appendChild(m);
   let tm=0;const close=()=>{clearInterval(tm);m.remove();onDone&&onDone()};const re=()=>showXmas(onDone);
