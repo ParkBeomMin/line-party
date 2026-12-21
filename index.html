@@ -1554,6 +1554,29 @@ html[lang=en] .hc2aw{font-size:8.5px;padding:1px 3px}html[lang=en] .hc2dk{font-s
 .spB .ndad{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;font-family:inherit;font-size:10.5px;box-shadow:0 2px 6px #000a;font-weight:900;border-radius:10px;padding:2px 8px;border:1.5px solid #fff6;background:linear-gradient(#ffd667,#e09a1a);color:#3a2000;cursor:pointer;z-index:3}
 .spwarn{color:#ff9ab8!important}
 .lchip.spwarnc{border-color:#ff8ab0}
+/* v3.42 크리스마스 */
+.xsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.xsnow i{position:absolute;left:0;right:0;top:-540px;height:1080px;background-image:radial-gradient(3.5px 3.5px at 20px 30px,#fff,#fff0),radial-gradient(2.8px 2.8px at 140px 90px,#ffffffdd,#fff0),radial-gradient(4px 4px at 230px 170px,#fff,#fff0),radial-gradient(2.6px 2.6px at 80px 220px,#ffffffcc,#fff0),radial-gradient(3.4px 3.4px at 300px 260px,#fff,#fff0);background-size:320px 270px;opacity:.9;will-change:transform;animation:xsn 18s linear infinite}
+.xsnow i+i{background-size:220px 180px;opacity:.45;animation-duration:26s;left:-60px}
+@keyframes xsn{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,540px,0)}}
+@media (prefers-reduced-motion:reduce){.xsnow i{animation:none}}
+.xgift{position:absolute;left:104px;top:116px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.xgift .xgb{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#ff6a6a,#a3122a);border:2.5px solid #ffe9a8;box-shadow:0 0 14px #ff5a6a99,0 3px 0 #4a0010;animation:bob 2.4s ease-in-out infinite}
+.xgift .xgb .ic,.xgift .xgb img.ico{width:32px;height:32px}
+.xgift .xgt{font-size:12px;font-weight:900;color:#fff;background:#0b4a2acc;border:1.5px solid #7dff9a88;border-radius:9px;padding:0 8px;text-shadow:0 1px 0 #000}
+.xgift .dot{position:absolute;top:-4px;right:-4px}
+.attbg.XM{background:linear-gradient(#0a1a3ccc,#14203fb0 55%,#2a0d18cc),url(assets/bg_map.webp?v=10) center/cover;filter:saturate(.6)}
+.xmB .xsnow{z-index:0}
+.xmB .xmtrail{top:110px;bottom:20px}
+.xmB .nd.lock .ndb{filter:grayscale(.5) brightness(.75)}
+.xmB .nd.today{cursor:pointer;z-index:2}
+.xmB .ndd{white-space:nowrap}
+.xmB .xmok{position:absolute;top:18px;font-size:26px;font-weight:900;color:#7dff6a;text-shadow:0 0 6px #000,0 2px 0 #000}
+.xmB .nd.sp .xmok{top:22px}
+.xmB .ndad{position:absolute;top:100%;margin-top:4px;white-space:nowrap;font-family:inherit;font-size:11px;font-weight:900;border-radius:10px;padding:3px 9px;border:1.5px solid #fff8;background:linear-gradient(#ffd667,#e08a00);color:#3a1a00;box-shadow:0 2px 6px #000a;cursor:pointer;animation:ndg2 1.2s ease-in-out infinite}
+.xmrush{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:#ffd0d8;background:#00000066;border-radius:10px;padding:2px 10px}
+.xmrush.on{color:#3a1a00;background:linear-gradient(#ffe27a,#ffb84d)}
+.evrow.xm b{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -1565,7 +1588,7 @@ const LANG='ko';
 function langUrl(l){const base=LANG==='ko'?'':'../';return l==='ko'?base+'index.html':base+l+'/index.html'}
 (function(){try{const p=localStorage.getItem('lineparty_lang');const nl=navigator.language||'ko';const want=p||(/^ko/i.test(nl)?'ko':/^ja/i.test(nl)?'ja':'en');if(want!==LANG)location.replace(langUrl(want)+location.search+location.hash)}catch(e){}})();
 function setLang(l){if(l===LANG)return;try{localStorage.setItem('lineparty_lang',l)}catch(e){}try{persist()}catch(e){}location.replace(langUrl(l)+location.search)}
-const VERSION='v3.41 베타';
+const VERSION='v3.42 베타';
 /* ===================== 화면 스케일 ===================== */
 const app=document.getElementById('app');
 function safeIn(){const o={l:0,r:0,t:0,b:0};try{const cs=getComputedStyle(document.documentElement);const pv=n=>parseFloat(cs.getPropertyValue('--safe-area-inset-'+n))||0;let p=document.getElementById('saProbe');if(!p&&document.body){p=document.createElement('div');p.id='saProbe';p.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(p)}const ps=p?getComputedStyle(p):null;const e=n=>ps?parseFloat(ps['padding'+n])||0:0;o.l=Math.max(pv('left'),e('Left'));o.r=Math.max(pv('right'),e('Right'));o.t=Math.max(pv('top'),e('Top'));o.b=Math.max(pv('bottom'),e('Bottom'))}catch(err){}return o}
@@ -1782,8 +1805,8 @@ const rr=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmtT(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}시간 ${m}분`:m?`${m}분 ${s}초`:`${s}초`}
-function todayEvent(){const d=new Date().getDay();return EVENTS.find(e=>e.days.includes(d))||null}
-function ev(id){const e=todayEvent();return e&&e.id===id}
+function todayEvent(){if(xmasRush())return XMAS_RUSH;const d=new Date().getDay();return EVENTS.find(e=>e.days.includes(d))||null}
+function ev(id){const e=todayEvent();return !!e&&(e.id===id||(e.id==='santa'&&(id==='goldrush'||id==='chestfest')))}
 function leagueIdx(t){let i=0;LEAGUES.forEach((L,j)=>{if(t>=L.t)i=j});return i}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;app.appendChild(t);setTimeout(()=>t.remove(),1600)}
 
@@ -2403,7 +2426,7 @@ function showAttendance(onDone){
 function showEventInfo(){
   const E=todayEvent();if(save.evSeen!==dayKey()){save.evSeen=dayKey();persist();const d=document.querySelector('#bEvent .dot');if(d)d.remove()}const days=['일','월','화','수','목','금','토'];
   modal(`<div class="ribbon pink">요일 이벤트</div>
-  <div class="evlist">${EVENTS.map(e=>`<div class="evrow ${E&&E.id===e.id?'on':''}"><b>${e.days.map(d=>days[d]).join('·')}</b><span>${e.n}</span><small>${e.d}</small></div>`).join('')}</div>
+  <div class="evlist">${xmasOn()?`<div class="evrow xm ${E&&E.id==='santa'?'on':''}"><b>12/24·25</b><span>${XMAS_RUSH.n}</span><small>${XMAS_RUSH.d}</small></div>`:''}${EVENTS.map(e=>`<div class="evrow ${E&&E.id===e.id?'on':''}"><b>${e.days.map(d=>days[d]).join('·')}</b><span>${e.n}</span><small>${e.d}</small></div>`).join('')}</div>
   <div style="font-size:12.5px;opacity:.7">${E?`오늘은 <b style="color:#ff8ab0">${E.n}</b> · 자정까지 ${fmtT((new Date().setHours(24,0,0,0)-Date.now())/1000)}`:''}</div>
   <div class="btns"><button class="btn sub sm" data-close>닫기</button></div>`);
 }
@@ -2432,7 +2455,7 @@ function showGuide(){document.querySelectorAll('.lguide').forEach(e=>e.remove())
 }
 function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syncDeck();cloudAuto();defCheck();appBar()},1200);linkNudge();appNudge();
   screen='lobby';ensureDaily();tickChests();checkSeason();{const bt=betaTick();if(bt&&bt.length)setTimeout(()=>betaModal(bt),500)}if(inNativeApp()){setTimeout(notiAsk,1800);setTimeout(checkAppUpdate,2600)}if((save.picks||[]).length)setTimeout(()=>{if(screen==='lobby'&&!document.querySelector('.modal'))showPick(null)},900);if(save.promo&&!document.querySelector('.promobox'))setTimeout(()=>{if(screen==='lobby'&&save.promo)showPromo(null)},400);
-  if(attReady()&&!window.__attShown){window.__attShown=1;setTimeout(()=>{if(screen==='lobby'&&!app.querySelector('.modal'))showAttendance(showLobby)},600)}if(BGM.on&&BGM.mode!=='lobby')bgmStart('lobby');
+  if(attReady()&&!window.__attShown){window.__attShown=1;setTimeout(()=>{if(screen==='lobby'&&!app.querySelector('.modal'))showAttendance(showLobby)},600)}else if(xmasReady()&&!window.__xmShown){window.__xmShown=1;setTimeout(()=>{if(screen==='lobby'&&!app.querySelector('.modal'))showXmas(showLobby)},700)}if(BGM.on&&BGM.mode!=='lobby')bgmStart('lobby');
   const li=leagueIdx(save.trophies),L=LEAGUES[li],N=LEAGUES[li+1];
   const prog=N?(save.trophies-L.t)/(N.t-L.t):1;
   const E=todayEvent();
@@ -2456,6 +2479,7 @@ function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syn
       <button class="lchip${passWarn()?' spwarnc':''}" id="bSPass">${ico('crate')}<span>${passWarn()?'받을 보상 남음':'시즌 길 '+passLv()+'/'+PASS_N}</span>${passLeft()>0?`<i class="dot${passWarn()?' pink':''}"></i>`:''}</button>
       <button class="lchip" id="bSeason">${ico('trophy')}<span>시즌 ${seasonNo()} · ${fmtDH(seasonLeft())}</span></button>
     </div>
+    ${xmasOn()?`<button class="xgift" id="bXmas"><span class="xgb">${ico('gift')}</span><span class="xgt">선물</span>${xmasReady()?'<i class="dot pink"></i>':''}</button>`:''}${xmasSnow()}
     <div class="dio">
       <div class="dioground"></div><div class="diotitle">히어로 레인</div>
       ${side1?`<div class="hero2 s1"><img src="assets/${lobbyArt(side1)}.webp?v=${ASSET_V}"></div>`:''}
@@ -2472,7 +2496,7 @@ function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syn
     </aside>
     <div class="ver2">${VERSION} · ${save.stats.w}승 ${save.stats.l}패</div>
   </div>`;
-  bind('#bFight',()=>{const n=(save.stats.w|0)+(save.stats.l|0);if(n<3)startArena();else showArena()});bind('#bAdv',showChallenge);bind('#bSeason',showSeason);bind('#bSPass',()=>{sfx('tick');showPass(showLobby)});if(passWarn()&&save.pass.warn!==dayKey()){save.pass.warn=dayKey();persist();setTimeout(()=>{if(screen==='lobby')toast('시즌 길에 받을 보상이 남았어요! 시즌 끝나면 사라져요')},1500)}bind('#bWl',()=>{wlView=save.warlord;showWarlords()});bind('#bBoss',startDaily);bind('#bHero',showHeroes);bind('#bShop',showShop);bind('#bRule',showRules);bind('#bProf',showWarlords);bind('#bExp',showExpeditions);bind('#bAtt',()=>showAttendance(showLobby));bind('#bQuest',showQuests);bind('#bEvent',showEventInfo);bind('#bMute',()=>{toggleMute();showLobby()});bind('#bSet',showSettings);
+  bind('#bFight',()=>{const n=(save.stats.w|0)+(save.stats.l|0);if(n<3)startArena();else showArena()});bind('#bAdv',showChallenge);bind('#bSeason',showSeason);bind('#bSPass',()=>{sfx('tick');showPass(showLobby)});if(passWarn()&&save.pass.warn!==dayKey()){save.pass.warn=dayKey();persist();setTimeout(()=>{if(screen==='lobby')toast('시즌 길에 받을 보상이 남았어요! 시즌 끝나면 사라져요')},1500)}bind('#bWl',()=>{wlView=save.warlord;showWarlords()});bind('#bBoss',startDaily);bind('#bHero',showHeroes);bind('#bShop',showShop);bind('#bRule',showRules);bind('#bProf',showWarlords);bind('#bExp',showExpeditions);bind('#bAtt',()=>showAttendance(showLobby));bind('#bQuest',showQuests);bind('#bEvent',showEventInfo);bind('#bXmas',()=>{sfx('tick');showXmas(showLobby)});bind('#bMute',()=>{toggleMute();showLobby()});bind('#bSet',showSettings);
   app.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{sfx('tick');showShop()});
   bind('#bIdle',()=>{const a=idleAmount();if(a<1)return toast(`분당 ${idleRate().toFixed(1)}골드씩 쌓여요 (최대 8시간)`);save.gold+=a;save.idle.last=Date.now();persist();sfx('coin');toast(`보급 ${a}골드를 받았어요`);showLobby()});
   bindChests();
@@ -2869,6 +2893,43 @@ function showPass(onDone){
   const g2=m.querySelector('#spGo2');if(g2)g2.onclick=()=>{m.remove();passClaim(first,re)};
   m.querySelectorAll('[data-pa]').forEach(b=>b.onclick=e=>{e.stopPropagation();passAd(+b.dataset.pa,re)})}
 /* ==== /시즌 길 ==== */
+/* ==== 크리스마스 선물 (v3.42: 결제 없음, 새 재화 없음. 날짜는 XMAS 표 하나만 바꾸면 내년에도 씀) ==== */
+const XMAS={start:20261222,end:20261231,rush:[1224,1225]}; // 기기 날짜(dayKey) 기준. rush = 산타 러시 날(월일)
+const XMAS_REW=[{t:'gold',v:300},{t:'dust',v:40},{t:'chest',v:'silver'},{t:'gems',v:5},{t:'gold',v:500},{t:'chest',v:'gold'},{t:'chest',v:'epic'}];
+const XMAS_RUSH={id:'santa',n:'산타 러시',d:'전투 골드 2배 + 상자 여는 시간 절반'};
+function xmasOn(){const d=dayKey();return d>=XMAS.start&&d<=XMAS.end}
+function xmasRush(){return xmasOn()&&XMAS.rush.includes(dayKey()%10000)}
+function xmasState(){const y=Math.floor(XMAS.start/10000);let X=save.xmas;
+  if(!X||X.y!==y)X=save.xmas={y,n:0,last:0,ad:0};return X}
+function xmasReady(){if(!xmasOn())return false;const X=xmasState();return X.n<XMAS_REW.length&&X.last!==dayKey()}
+function xmasCanAd(){if(!xmasOn()||!inNativeApp())return false;const X=xmasState();if(X.last!==dayKey()||X.ad===dayKey()||!X.n)return false;const a=XMAS_REW[X.n-1];return a.t==='gold'||a.t==='dust'}
+function xmasLabel(a){return a.t==='chest'?CHESTS[a.v].n:a.t==='gold'?'골드 '+a.v:a.t==='gems'?'보석 '+a.v:'룬 가루 '+a.v}
+function xmasGive(a){if(a.t==='gold'){save.gold+=a.v;toast('골드 +'+a.v)}else if(a.t==='gems'){save.gems+=a.v;toast('보석 +'+a.v)}else{addDust(a.v);toast('룬 가루 +'+a.v)}persist();sfx('coin')}
+function xmasClaim(after){if(!xmasReady())return after();const X=xmasState(),i=X.n,a=XMAS_REW[i];
+  X.n=i+1;X.last=dayKey();persist();track('xmas_claim',{slot:i+1,t:a.t});
+  if(a.t==='chest')openChestModal(a.v,after);else{xmasGive(a);after()}}
+function xmasAd(after){if(!xmasCanAd())return;const X=xmasState(),a=XMAS_REW[X.n-1];
+  showRewardAd('xmas','오늘 선물을 한 번 더 드려요: '+xmasLabel(a),()=>{if(!xmasCanAd())return;X.ad=dayKey();persist();track('xmas_ad',{slot:X.n,t:a.t});xmasGive(a);after()})}
+function xmasSnow(){return xmasOn()?'<div class="xsnow" aria-hidden="true"><i></i><i></i></div>':''}
+function showXmas(onDone){
+  const X=xmasState(),ready=xmasReady(),cur=X.n,canAd=xmasCanAd();
+  document.querySelectorAll('.attfs').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='modal attfs attB xmB';
+  const pos=i=>({x:8+i*14,y:i%2?66:40});
+  const pth=n=>XMAS_REW.slice(0,n).map((a,i)=>{const p=pos(i);return (i?'L':'M')+p.x+' '+p.y}).join(' ');
+  const nodes=XMAS_REW.map((a,i)=>{const p=pos(i),done=i<cur,today=ready&&i===cur,sp=a.t==='chest',ad=canAd&&i===cur-1;
+    return `<div class="nd ${sp?'sp':''} ${done?'done':''} ${today?'today':''} ${!done&&!today?'lock':''}" style="left:${p.x}%;top:${p.y}%;${sp?'--sc:'+(a.v==='epic'?'#c77dff':a.v==='gold'?'#ffc547':'#b8c4d6'):''}" ${today?'id="xmGo"':''}><div class="ndb">${attIcon(a)}</div><div class="ndv">${xmasLabel(a)}</div><div class="ndd">${today?'오늘':'선물 '+(i+1)}</div>${today?'<div class="ndget">눌러서 받기</div>':''}${done?'<div class="xmok">✓</div>':''}${ad?`<button class="ndad" id="xmAd">${adW('광고 보고 2배','무료로 2배')}</button>`:''}</div>`}).join('');
+  const all=cur>=XMAS_REW.length;
+  m.innerHTML=`<div class="attbg XM"></div>${xmasSnow()}<button class="back attbk" data-close>← 로비</button><div class="atttop B"><div class="attsub">12월 31일까지 접속한 날마다 선물 1개</div><div class="atttl">크리스마스 선물</div><div class="xmrush${xmasRush()?' on':''}">12월 24일, 25일은 산타 러시: 전투 골드 2배, 상자 여는 시간 절반</div></div>${ready?'<button class="attcd attgo" id="xmGo2">오늘 선물 받기</button>':`<div class="attcd">${all?'선물을 모두 받았어요':'다음 선물까지 <b id="xmCd"></b>'}</div>`}
+   <div class="trail xmtrail"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pth(7)}" class="road"/><path d="${pth(7)}" class="roadc"/>${cur+(ready?1:0)>1?`<path d="${pth(cur+(ready?1:0))}" class="roadd"/>`:''}</svg>${nodes}</div>`;
+  app.appendChild(m);
+  let tm=0;const close=()=>{clearInterval(tm);m.remove();onDone&&onDone()};const re=()=>showXmas(onDone);
+  m.querySelector('[data-close]').onclick=()=>{sfx('tick');close()};
+  const cd=()=>{const e=m.querySelector('#xmCd');if(!e)return;const n=new Date(),mid=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);e.textContent=fmtT((mid-n)/1000)};cd();tm=setInterval(()=>{if(!m.isConnected)return clearInterval(tm);cd()},1000);
+  const go=()=>{clearInterval(tm);m.remove();xmasClaim(re)};
+  const g=m.querySelector('#xmGo'),g2=m.querySelector('#xmGo2');if(g)g.onclick=go;if(g2)g2.onclick=go;
+  const ad=m.querySelector('#xmAd');if(ad)ad.onclick=e=>{e.stopPropagation();xmasAd(()=>{clearInterval(tm);m.remove();re()})}}
+/* ==== /크리스마스 선물 ==== */
 // ---- 파티 여러 개 (지휘관마다 덱 1개)
 function setWarlord(id){save.decks=save.decks||{};if(save.warlord)save.decks[save.warlord]=save.deck.slice();save.warlord=id;const d=dedupeDeck(save.decks[id]);if(d&&d.length===8&&d.every(k=>save.owned[k]))save.deck=d.slice();persist()}
 function squadOf(id){save.decks=save.decks||{};return id===save.warlord?save.deck:(save.decks[id]||[])}
@@ -3616,7 +3677,7 @@ function efx(el,k){const snd={poison:'poison',ice:'ice',spike:'thunk',shield:'sh
 function skillCall(el,txt){const c=centerOf(el,0);const d=document.createElement('div');d.className='skillcall';d.textContent=txt;d.style.left=c.x+'px';d.style.top=(c.y-6)+'px';(BD?BD.fxl:app).appendChild(d);setTimeout(()=>d.remove(),1200);const a=document.createElement('div');a.className='aura';const c2=centerOf(el,.55);a.style.left=c2.x+'px';a.style.top=c2.y+'px';(BD?BD.fxl:app).appendChild(a);setTimeout(()=>a.remove(),700)}
 function laneWave(side,l,kind){const c0=document.getElementById(`cell-${side}-0-${l}`),c2=document.getElementById(`cell-${side}-2-${l}`);if(!c0||!c2)return;const a=centerOf(c0,.55),b=centerOf(c2,.55);const d=document.createElement('div');d.className='wave '+kind;d.style.left=Math.min(a.x,b.x)-56+'px';d.style.top=a.y-34+'px';d.style.width=Math.abs(b.x-a.x)+112+'px';(BD?BD.fxl:app).appendChild(d);setTimeout(()=>d.remove(),800)}
 /* --- 보상형 광고 (연동 전에는 3초 자리표시) --- */
-const AD_LIMIT={chest:6,trophy:3,gems:3,gold:5,pass:6}; // pass = season road chest re-roll, counted apart from chest skips
+const AD_LIMIT={chest:6,trophy:3,gems:3,gold:5,pass:6,xmas:1}; // pass = season road chest re-roll, xmas = christmas gift x2 (own counter)
 /* 앱: AdMob 보상형 광고. 보상은 보상 이벤트를 받고 광고가 닫힌 뒤에만. 광고가 없으면 무료 보너스로 대신 */
 const APPAD={plug:null,ready:false,loading:false,fails:0,unit:'',test:false,inAd:false};
 function admobLoad(){const A=APPAD.plug;if(!A||APPAD.loading||APPAD.ready)return;APPAD.loading=true;
