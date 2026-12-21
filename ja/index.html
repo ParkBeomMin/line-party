@@ -1568,7 +1568,6 @@ html[lang=en] .hc2aw{font-size:8.5px;padding:1px 3px}html[lang=en] .hc2dk{font-s
 .xlights::after{content:"";background-image:repeating-linear-gradient(90deg,#0000 0 16px,#173117 16px 20px,#0000 20px 36px);height:5px;top:1px;opacity:.9}
 @keyframes xlt{from{opacity:1}to{opacity:.55}}
 .lobby2.xmas .xlights{top:0;z-index:0}
-.xhat{position:absolute;left:31%;top:-15%;width:38%;aspect-ratio:256/211;background:url(../assets/xmas_hat.webp?v=1) center/contain no-repeat;transform:rotate(-12deg);filter:drop-shadow(0 3px 3px #0007);pointer-events:none;z-index:2}
 .lobby2.xmas .fightb::before{content:"";position:absolute;left:6px;right:6px;top:-9px;height:16px;border-radius:12px 12px 6px 6px;background:radial-gradient(14px 10px at 20% 100%,#fff 60%,#fff0 62%),radial-gradient(18px 12px at 55% 100%,#fff 60%,#fff0 62%),radial-gradient(12px 9px at 85% 100%,#fff 60%,#fff0 62%),linear-gradient(#fff,#e6f0ff);box-shadow:0 2px 3px #3a5a8a66,inset 0 -2px 0 #cfe0f5;z-index:1}
 .xmB .xmtrail svg{filter:drop-shadow(0 0 1.5px #5a0a14) drop-shadow(0 3px 2px #0006)}
 .xmB .road{stroke:#fff;stroke-width:28px}
@@ -2509,7 +2508,7 @@ function showLobby(){runeMigrate();setTimeout(showGuide,700);setTimeout(()=>{syn
       <div class="dioground"></div><div class="diotitle">ヒーローレーン</div>
       ${side1?`<div class="hero2 s1"><img src="../assets/${lobbyArt(side1)}.webp?v=${ASSET_V}"></div>`:''}
       ${side2?`<div class="hero2 s2"><img src="../assets/${lobbyArt(side2)}.webp?v=${ASSET_V}"></div>`:''}
-      ${lead?`<div class="hero2 lead t${tierOf(lead)}"><img src="../assets/${lobbyArt(lead)}.webp?v=${ASSET_V}">${xmasOn()?'<i class="xhat" aria-hidden="true"></i>':''}<div class="hplate" style="--tc:${RAR[tierOf(lead)].c}">${facIcon(V(lead).fac,'ci')}${V(lead).name}<small>Lv${save.owned[lead]?save.owned[lead].lv:1}</small></div></div>`:''}
+      ${lead?`<div class="hero2 lead t${tierOf(lead)}"><img src="../assets/${lobbyArt(lead)}.webp?v=${ASSET_V}"><div class="hplate" style="--tc:${RAR[tierOf(lead)].c}">${facIcon(V(lead).fac,'ci')}${V(lead).name}<small>Lv${save.owned[lead]?save.owned[lead].lv:1}</small></div></div>`:''}
     </div>
     <aside class="lcol">
       <button class="fightb" id="bFight">${ico('battle','fi')}<span>バトル</span><small>${L.n} リーグアリーナ</small></button>
