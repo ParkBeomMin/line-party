@@ -1637,8 +1637,9 @@ const FS={on:false,off:false,busy:0,fail:0,leave:false};
 try{FS.off=sessionStorage.getItem('lineparty_fs_off')==='1'}catch(e){}
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function fsCan(){const d=document.documentElement;return fsWeb()&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(d.requestFullscreen||d.webkitRequestFullscreen)}
-function fsUi(){const c=fsCan()&&!fsEl();document.getElementById('fsGo').hidden=!c;document.getElementById('fsBtn').hidden=!(c&&(FS.off||FS.fail>1))}
-function fsFail(){FS.busy=0;FS.fail++;fsUi()}
+function fsUi(){const c=fsCan()&&!fsEl();document.getElementById('fsGo').hidden=!c||FS.fail>0;document.getElementById('fsBtn').hidden=!(c&&(FS.off||FS.fail>1))}
+// 거부는 promise와 이벤트로 겹쳐 올 수 있어 요청 한 번에 한 번만 센다
+function fsFail(){if(!FS.busy)return;FS.busy=0;FS.fail++;fsUi()}
 function fsGo(){if(!fsCan()||fsEl()||Date.now()-FS.busy<3000)return;FS.busy=Date.now();const d=document.documentElement;
   try{if(d.requestFullscreen){const p=d.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(fsFail)}else d.webkitRequestFullscreen()}catch(e){fsFail()}}
 function fsChange(){FS.busy=0;if(FS.leave)return;
@@ -1647,7 +1648,7 @@ function fsChange(){FS.busy=0;if(FS.leave)return;
   fsUi();fitSoon()}
 // 첫 터치: 가로로 들어온 사람. 링크와 입력 칸은 건너뛰고 다음 터치에서 켠다
 function fsFirst(e){if(e.pointerType==='mouse'||FS.off||FS.on||FS.fail>1)return;const t=e.target;if(t&&t.closest&&t.closest('#rotate,#fsBtn,a,input,textarea,select'))return;fsGo()}
-if(fsWeb()){['fullscreenchange','webkitfullscreenchange'].forEach(k=>document.addEventListener(k,fsChange));
+if(fsWeb()){['fullscreenchange','webkitfullscreenchange'].forEach(k=>document.addEventListener(k,fsChange));['fullscreenerror','webkitfullscreenerror'].forEach(k=>document.addEventListener(k,fsFail));
   document.addEventListener('pointerup',fsFirst,true);
   addEventListener('pagehide',()=>{FS.leave=true});addEventListener('pageshow',()=>{FS.leave=false;FS.on=!!fsEl();fsUi()});
   document.getElementById('fsGo').onclick=fsGo;document.getElementById('fsBtn').onclick=fsGo;fsUi()}
