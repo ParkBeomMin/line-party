@@ -1637,7 +1637,7 @@ const FS={on:false,off:false,busy:0,fail:0,leave:false};
 try{FS.off=sessionStorage.getItem('lineparty_fs_off')==='1'}catch(e){}
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
 function fsCan(){const d=document.documentElement;return fsWeb()&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(d.requestFullscreen||d.webkitRequestFullscreen)}
-function fsUi(){const c=fsCan()&&!fsEl();document.getElementById('fsGo').hidden=!c||FS.fail>0;document.getElementById('fsBtn').hidden=!(c&&(FS.off||FS.fail>1))}
+function fsUi(){const c=fsCan()&&!fsEl();document.getElementById('fsGo').hidden=!c||FS.fail>0;document.getElementById('fsBtn').hidden=!(c&&FS.off&&FS.fail<2)}
 // 거부는 promise와 이벤트로 겹쳐 올 수 있어 요청 한 번에 한 번만 센다
 function fsFail(){if(!FS.busy)return;FS.busy=0;FS.fail++;fsUi()}
 function fsGo(){if(!fsCan()||fsEl()||Date.now()-FS.busy<3000)return;FS.busy=Date.now();const d=document.documentElement;
