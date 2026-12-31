@@ -2645,12 +2645,12 @@ function ensureDeck(){
 function playerLvs(){const o={};Object.keys(save.owned).forEach(id=>o[id]=save.owned[id].lv);return o}
 function playerRbs(){const o={};Object.keys(save.owned).forEach(id=>o[id]=save.owned[id].rb|0);return o}
 function startStage(i){
-  ensureDeck();const S=STAGES[i];const elv={};S.deck.forEach(k=>elv[k]=S.lv);
+  if(PREP)return;ensureDeck();const S=STAGES[i];const elv={};S.deck.forEach(k=>elv[k]=S.lv);
   const eDeck=S.deck.map(b=>toVid(b,S.t||0));const elv2={};eDeck.forEach(id=>elv2[id]=S.lv);
   startBattle({mode:'stage',idx:i,pHp:wlHp(),eName:S.n,eLook:S.cmd,eHp:S.hp*DS,eDeck,eLvs:elv2,noise:Math.max(1,16-i*1.6)});
 }
 function startDaily(){
-  ensureDeck();ensureDaily();
+  if(PREP)return;ensureDeck();ensureDaily();
   const seed=dayKey();const R=mulberry(seed);
   const pool=Object.keys(HEROES).filter(k=>!HEROES[k].token);
   const bf=FAC_KEYS[Math.floor(R()*3)];const bmain=pool.filter(b=>HEROES[b].fac===bf);const deck=[];for(let i=0;i<8;i++)deck.push(i<6?bmain[Math.floor(R()*bmain.length)]:pool[Math.floor(R()*pool.length)]);
@@ -3007,21 +3007,27 @@ function showChallenge(){(save.guide=save.guide||{}).adv=1;screen='challenge';en
 // ---- 오늘의 규칙전 (v3.19, 옛 대전 모드 2개를 합침)
 const BRAWL_MAX=5;
 function brawlState(){const td=new Date().toDateString();if(!save.brawl||save.brawl.d!==td)save.brawl={d:td,w:0};return save.brawl}
-async function startBrawl(){ensureDeck();const li=leagueIdx(save.trophies);const W=WL();const TW=twistToday();
-  if(TW.id==='mirror'){const d=save.deck.slice();const lv={},rb={},sb={};d.forEach(id=>{const o=save.owned[id]||{lv:1};lv[id]=o.lv;rb[id]=o.rb|0;sb[id]=sbOf(baseOf(id))});return startBattle({mode:'twist',twist:'mirror',eName:'Mirror '+myNick(),eLook:'art:'+W.art,eWl:save.warlord,eWlLv:wlLv(save.warlord),eHp:wlHp()+li*2*DS,eDeck:d,eLvs:lv,eRbs:rb,eSbs:sb,noise:2,pHp:wlHp()+li*2*DS})}
+function startBrawl(){return prepMatch(brawlMatch)}
+async function brawlMatch(){ensureDeck();const li=leagueIdx(save.trophies);const W=WL();const TW=twistToday();
+  if(TW.id==='mirror'){const d=save.deck.slice();const lv={},rb={},sb={};d.forEach(id=>{const o=save.owned[id]||{lv:1};lv[id]=o.lv;rb[id]=o.rb|0;sb[id]=sbOf(baseOf(id))});return {mode:'twist',twist:'mirror',eName:'Mirror '+myNick(),eLook:'art:'+W.art,eWl:save.warlord,eWlLv:wlLv(save.warlord),eHp:wlHp()+li*2*DS,eDeck:d,eLvs:lv,eRbs:rb,eSbs:sb,noise:2,pHp:wlHp()+li*2*DS}}
   const mm=document.createElement('div');mm.className='modal vsm';mm.innerHTML=`<div class="vsbox"><div class="vside me"><img src="../assets/k_${W.art}.webp?v=${ASSET_V}"><b>${esc(myNick())}</b><small>Daily Twist · ${TW.n}</small></div><div class="vsx">VS</div><div class="vside en searching"><div class="vsq">?</div><b>Finding opponent...</b></div><div class="vstitle">Daily Twist</div></div>`;app.appendChild(mm);
   const opp=await findOpponentT(3000);let c;const en=mm.querySelector('.vside.en');en.classList.remove('searching');
   if(opp){const OW=WARLORDS[opp.wl];const elv={},erb={},esb={};opp.deck.forEach(k=>{const raw=(opp.lvs[k]|0)||1;elv[k]=raw%10||1;erb[k]=Math.floor(raw/10)%10;esb[k]=Math.floor(raw/100)});
     en.innerHTML=`<img src="../assets/k_${OW.art}.webp?v=${ASSET_V}"><b>${esc(opp.name)}</b><small><span class="ubadge">User Deck</span> ${OW.n}</small>`;
     c={mode:'twist',twist:TW.id,online:null,eName:opp.name,eLook:'art:'+OW.art,eWl:opp.wl,eWlLv:opp.wlLv|0||1,eHp:wlHpAt(opp.wl,opp.wlLv)+leagueIdx(opp.trophies||0)*2*DS,eDeck:opp.deck.slice(),eLvs:elv,eRbs:erb,eSbs:esb,noise:2,pHp:wlHp()+li*2*DS}}
   else{const d=aiDeck(Math.min(3,Math.floor(li/2)));en.innerHTML=`<img src="../assets/k_c_rival2.webp?v=${ASSET_V}"><b>Twist Rival</b><small>AI</small>`;c={mode:'twist',twist:TW.id,eName:'Twist Rival',eLook:'art:c_rival2',eHp:(20+li*2)*DS,eDeck:d,eLvs:lvMap(d,Math.round(avgLv())),noise:3,pHp:wlHp()+li*2*DS}}
-  mm.querySelector('.vstitle').textContent='Opponent found! · '+TW.n;if(TW.id==='wall'){c.pHp=Math.round(c.pHp*1.5);c.eHp=Math.round(c.eHp*1.5)}if(TW.id==='chaos'){c.pDeck=chaosDeck()}sfx('whoosh');setTimeout(()=>{mm.remove();startBattle(c)},1500)}
+  mm.querySelector('.vstitle').textContent='Opponent found! · '+TW.n;if(TW.id==='wall'){c.pHp=Math.round(c.pHp*1.5);c.eHp=Math.round(c.eHp*1.5)}if(TW.id==='chaos'){c.pDeck=chaosDeck()}sfx('whoosh');await new Promise(r=>setTimeout(r,1500));return c}
 const TWISTS=[{id:'mirror',n:'Mirror Match',d:'Fight a copy of your own Party'},{id:'wall',n:'Iron Wall',d:'Both Commanders HP +50%'},{id:'ranged',n:'Ranged Day',d:'Ranged & Magic heroes ATK +25%'},{id:'chaos',n:'Chaos Deck',d:'Fight with 8 random heroes you own'},{id:'bighand',n:'Big Hand',d:'Both sides hold 5 cards'}];
 function kstDay(off){return Math.floor((Date.now()+9*36e5)/DAY)+(off|0)}
 function twistOf(off){return TWISTS[((kstDay(off)%TWISTS.length)+TWISTS.length)%TWISTS.length]}
 function twistToday(){return twistOf(0)}
 function chaosDeck(){const seen={},pool=[];Object.keys(save.owned).forEach(id=>{const b=baseOf(id);if(HEROES[b]&&!HEROES[b].token&&b!=='skel'){if(!seen[b]||(save.owned[id].lv|0)>(save.owned[seen[b]].lv|0))seen[b]=id}});Object.values(seen).forEach(id=>pool.push(id));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}const d=pool.slice(0,8);return d.length===8?d:save.deck.slice()}
 let TWIST=null,HANDMAX=4,BGEN=0;
+/* ==== 전투 준비 잠금 (v3.43.1) ==== */
+// 상대 찾기부터 전투 화면이 뜨기 직전까지 true. 이때 온 새 전투 시작은 무시한다 (횟수를 깎는 곳은 깎기 전에 확인)
+let PREP=false;
+async function prepMatch(find){if(PREP)return;PREP=true;let c;try{c=await find()}finally{PREP=false;app.querySelectorAll('.vsm').forEach(e=>e.remove())}return startBattle(c)}
+/* ==== /전투 준비 잠금 ==== */
 function showTraining(){showChallenge()}
 // ---- 주간 균열 (주마다 바뀜)
 const DG_MODES={tower:{n:'Sky Stairs',d:'Climb one floor at a time. Higher floors mean tougher foes and bigger rewards.'},raid:{n:'Titan Hunt',d:'Challenge a huge Titan 3 times a day to stack damage. Defeat it for big rewards!'},pit:{n:'Streak Arena',d:'Commander HP carries over between fights. How many wins in a row? 3 runs a day.'}};
@@ -3037,7 +3043,7 @@ function showDungeon(){const D=ensureDungeon(),M=DG_MODES[D.mode];if(D.mode==='r
   <div class="body"><div class="dgwrap"><div class="dgtabs">${Object.entries(DG_MODES).map(([k,x])=>`<span class="${k===D.mode?'on':''}">${x.n}</span>`).join('')}<small>Changes weekly · ${fmtDH(weekLeft())} left</small></div>
   <div class="dgcard"><h3>${M.n}</h3><p>${M.d}</p>${body}</div></div></div></div>`;
   bind('#bk',showChallenge);bind('#dgGo',startDungeon);bind('#dgStop',()=>{const w=D.run.w;D.pitBest=Math.max(D.pitBest,w);D.run=null;persist();toast(w+' win run ended');showDungeon()})}
-function startDungeon(){ensureDeck();const D=ensureDungeon();const li=leagueIdx(save.trophies);
+function startDungeon(){if(PREP)return;ensureDeck();const D=ensureDungeon();const li=leagueIdx(save.trophies);
   if(D.mode==='tower'){const f=D.floor;const d=aiDeck(Math.min(3,Math.floor(f/7)),mulberry(D.wk*100+f));startBattle({mode:'tower',eName:'Sky Stairs '+f+'F',eLook:['goblin','beast','knightc','flame','ice','storm','grave','dragonl'][f%8],eHp:Math.round((14+f*1.6)*DS),eDeck:d,eLvs:lvMap(d,1+Math.floor(f/3)),noise:Math.max(1,10-f*.4),pHp:wlHp()})}
   if(D.mode==='raid'){if(D.tries<=0)return;D.tries--;persist();const lv=D.raidLv;const d=aiDeck(Math.min(3,1+Math.floor(lv/2)),mulberry(D.wk*7+lv),'ember');startBattle({mode:'raid',eName:'Titan Lv'+lv,eLook:'boss',bossSig:'boss',eHp:D.raidHp,eHpMax:raidMax(lv),eDeck:d,eLvs:lvMap(d,Math.round(avgLv())+lv),noise:2,pHp:wlHp()+li*2*DS,raidStart:D.raidHp})}
   if(D.mode==='pit'){if(!D.run){if(D.tries<=0)return;D.tries--;D.run={w:0,hp:wlHp()+li*2*DS};persist()}const w=D.run.w;const d=aiDeck(Math.min(3,Math.floor((w+li)/3)));startBattle({mode:'pit',eName:'Streak Arena Foe #'+(w+1)+'',eLook:['beast','goblin','grave','storm','flame'][w%5],eHp:(16+w*3)*DS,eDeck:d,eLvs:lvMap(d,Math.round(avgLv())+Math.floor(w/2)),noise:Math.max(1,8-w),pHp:D.run.hp,pHpMax:wlHp()+li*2*DS})}}
@@ -3117,7 +3123,8 @@ function siegeTransform(st,u,fx){const p=findPos(st,u);if(!p)return;const t=Math
 // ---- 변이: 개구리
 function polymorph(st,t,fx){const p=findPos(st,t);if(!p)return false;const nu=makeUnit({key:'frog_0',lv:1,star:1},t.side);nu.hp=Math.min(nu.max,Math.max(1,t.hp));st.board[t.side][p[0]][p[1]]=nu;fx.push({to:'cell-'+t.side+'-'+p[0]+'-'+p[1],txt:'Became a Frog!',k:'info',fxk:'curse'});return true}
 function splashTargets(st,side,t){const p=findPos(st,t);if(!p)return [];const out=[];[[p[0]-1,p[1]],[p[0]+1,p[1]],[p[0],p[1]-1],[p[0],p[1]+1]].forEach(([r,l])=>{if(r>=0&&r<COLS&&l>=0&&l<LANES){const o=st.board[side][r][l];if(o&&o.hp>0)out.push(o)}});return out}
-async function startArena(){
+function startArena(){return prepMatch(arenaMatch)}
+async function arenaMatch(){
   ensureDeck();
   const li=leagueIdx(save.trophies);
   const pool=[];LEAGUES.slice(0,li+1).forEach(L=>pool.push(...L.un));pool.push(...START_OWNED);const nb=Math.max(0,2-li);
@@ -3145,7 +3152,7 @@ async function startArena(){
     c={mode:'arena',eName:nm,eLook:'art:'+rArt,eHp:(20+li*2-nb*2)*DS,eDeck:deck,eLvs:elv,noise:Math.max(3,10-li)+nb*3,pHp:wlHp()+li*2*DS};
   }
   mm.querySelector('.vstitle').textContent='Opponent found!';sfx('whoosh');track('arena_match',{online:opp?1:0});
-  setTimeout(()=>{mm.remove();startBattle(c)},1700);
+  await new Promise(r=>setTimeout(r,1700));return c;
 }
 
 /* ===================== 영웅 / 상점 ===================== */
@@ -3334,9 +3341,8 @@ function showShop(){
 /* ===================== 전투 진행 ===================== */
 let st=null,cfg=null,ui=null;
 function newState(c){return {bossSig:c.bossSig||null,wl:save.warlord||'asten',board:{p:emptyBoard(),e:emptyBoard()},cmd:{p:{hp:c.pHp||22*DS,max:c.pHpMax||c.pHp||22},e:{hp:c.eHp,max:c.eHpMax||c.eHp}},round:1,over:false,passive:c.passive||null,eTurns:0,kills:0}}
-async function startBattle(c){const GEN=++BGEN;
-  screen='battle';tryLandscape();track('battle_start',{mode:c.mode,stage:c.idx??-1});
-  try{await preloadBattle([...(c.pDeck||save.deck||[]),...(c.eDeck||[]),'skel_0','frog_0','watchtower_1','archer_0','oakwood_2'])}catch(e){}
+async function startBattle(c){if(PREP)return;PREP=true;const GEN=++BGEN;
+  try{screen='battle';tryLandscape();track('battle_start',{mode:c.mode,stage:c.idx??-1});await preloadBattle([...(c.pDeck||save.deck||[]),...(c.eDeck||[]),'skel_0','frog_0','watchtower_1','archer_0','oakwood_2'])}catch(e){}finally{PREP=false}
   cfg=c;st=newState(c);BD=null;TWIST=c.twist||null;HANDMAX=TWIST==='bighand'?5:4;
   if(!c.eWl){const art=(c.eLook||'').startsWith('art:')?c.eLook.slice(4):'';const hit=Object.keys(WARLORDS).find(k=>WARLORDS[k].art===art);
     if(hit)c.eWl=hit;else{const fc={};(c.eDeck||[]).forEach(k=>{const f=V(k).fac;fc[f]=(fc[f]||0)+1});const mf=Object.keys(fc).sort((x,y)=>fc[y]-fc[x])[0]||'bastion';const L=FAC_WL[mf]||FAC_WL.bastion;c.eWl=L[(c.idx||0)%L.length]}}
